@@ -536,8 +536,8 @@
     <!-- ==================== TAB 1: COMBAT ARENA (ZERO-SCROLL DESKTOP SPLIT / MOBILE FIT) ==================== -->
     <main id="tabCombat" class="space-y-2">
 
-      <!-- FLOOR SELECTOR & QUICK STUDY -->
-      <section id="floorPanel" class="pixel-panel px-2.5 py-1.5 shrink-0">
+      <!-- FLOOR SELECTOR, 0-100% MASTERY PROGRESS & QUICK STUDY -->
+      <section id="floorPanel" class="pixel-panel px-2.5 py-1.5 shrink-0 space-y-1">
         <div id="floorPanelInner" class="flex flex-wrap items-center justify-between gap-1.5">
           <div class="flex items-center gap-1 overflow-x-auto flex-1 min-w-0" id="floorBar"></div>
           <div class="flex items-center gap-1 shrink-0">
@@ -549,6 +549,17 @@
               <span>📜</span><span>預習</span>
             </button>
           </div>
+        </div>
+        <!-- 0-100% Floor Learning Progress Strip -->
+        <div id="floorProgressRow" class="flex items-center gap-2 text-[11px]">
+          <span id="floorProgressLabel" class="font-bold text-[#ffd36b] whitespace-nowrap shrink-0">B1F 進度 0%</span>
+          <div class="bar-track flex-1 h-[7px]">
+            <div id="floorProgressBar" class="bar-fill bg-gradient-to-r from-[#e0ab48] to-[#67d98c]" style="width:0%"></div>
+          </div>
+          <span id="floorProgressDetail" class="text-[#cbb894] whitespace-nowrap shrink-0 text-[10px]">假名 0/10 · Boss ✕</span>
+          <button id="btnChallengeBossNow" onclick="summonFloorBossNow()" class="hidden pixel-btn pixel-btn-gold px-1.5 py-0.2 text-[10px] font-bold shrink-0 animate-pop">
+            👑 直衝 Boss
+          </button>
         </div>
       </section>
 
@@ -983,6 +994,19 @@
             </button>
           </div>
 
+          <!-- Live Equipment Look Preview + Sync Toggle -->
+          <div class="pixel-panel-dark p-2 flex items-center justify-between gap-2.5">
+            <canvas id="gearPreviewCanvas" width="96" height="108" style="image-rendering:pixelated;image-rendering:crisp-edges;width:84px;height:94px;" class="rounded bg-[#14100d] border border-[#4a3a2d] shrink-0"></canvas>
+            <div class="space-y-1.5 flex-1 min-w-0">
+              <div class="text-xs font-bold text-[#ffd36b]">✨ 換裝即時外觀</div>
+              <p class="text-[11px] text-[#b8a382] leading-snug">裝備不同武器、護甲與聖物會直接改變角色造型與身旁浮空聖物！</p>
+              <label class="flex items-center gap-1.5 text-[11px] text-[#f1e3c6] cursor-pointer select-none">
+                <input id="gearLookSyncToggle" type="checkbox" checked onchange="toggleEquippedLookSync(this.checked)" class="accent-amber-500" />
+                <span>套用裝備外觀（關掉可改回捏臉幻化）</span>
+              </label>
+            </div>
+          </div>
+
           <!-- Total Stats -->
           <div class="pixel-panel-dark p-2.5 grid grid-cols-2 gap-2 text-xs font-pixel" id="gearStatsBox"></div>
 
@@ -1076,19 +1100,27 @@
 
   </div>
 
-  <!-- ==================== FLOOR QUICK STUDY MODAL ==================== -->
-  <div id="studyModal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-3">
+  <!-- ==================== FLOOR QUICK STUDY & AUTO-ADVANCE MODAL ==================== -->
+  <div id="studyModal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-3">
     <div class="pixel-panel max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-pop">
-      <div class="px-4 py-3 bg-[#17120e] border-b border-[#4a3a2d] flex items-center justify-between">
-        <div>
-          <h3 id="studyModalTitle" class="text-sm sm:text-base font-bold text-[#ffd36b]">📜 本層戰前 30 秒速記卡</h3>
-          <p class="text-xs text-[#b8a382]">點擊假名可朗讀發音。掃過一次漢字字源與口訣再進場打怪，勝率翻倍！</p>
+      <div class="px-4 py-3 bg-[#17120e] border-b border-[#4a3a2d] flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="studyModalTitle" class="text-sm sm:text-base font-bold text-[#ffd36b] truncate">📜 本層戰前 30 秒速記卡</h3>
+          <p id="studyModalDesc" class="text-xs text-[#b8a382]">點擊假名卡片即可標記已預習並朗讀發音！預習完按下開始挑戰！</p>
         </div>
-        <button onclick="closeFloorStudyModal()" class="pixel-btn px-2.5 py-1 text-xs font-bold">✕ 關閉</button>
+        <button onclick="closeFloorStudyModal()" class="pixel-btn px-2.5 py-1 text-xs font-bold shrink-0">✕ 關閉</button>
+      </div>
+      <!-- Celebratory Banner when auto-advancing from a 100% completed floor -->
+      <div id="studyMilestoneBanner" class="hidden mx-3 mt-3 px-3.5 py-2.5 rounded bg-[#182e1f] border-2 border-[#67d98c] text-xs text-[#c7ffda] flex items-center gap-2.5 animate-pop">
+        <span class="text-xl shrink-0">🏆</span>
+        <div id="studyMilestoneText" class="leading-snug"></div>
       </div>
       <div id="studyModalBody" class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-      <div class="px-4 py-2.5 bg-[#17120e] border-t border-[#4a3a2d] flex justify-end">
-        <button onclick="closeFloorStudyModal()" class="pixel-btn pixel-btn-gold px-4 py-1.5 text-xs sm:text-sm font-bold">⚔️ 準備好了，開打！</button>
+      <div class="px-4 py-2.5 bg-[#17120e] border-t border-[#4a3a2d] flex flex-wrap items-center justify-between gap-2">
+        <span id="studyReviewCounter" class="text-xs font-pixel text-[#cbb894]">已點擊預習：0/10</span>
+        <button id="btnStudyStartFloor" onclick="finishFloorStudyAndStart()" class="pixel-btn pixel-btn-gold px-4 py-1.5 text-xs sm:text-sm font-bold">
+          ⚔️ 完成預習，開始關卡！
+        </button>
       </div>
     </div>
   </div>
@@ -1624,31 +1656,39 @@
 
   const LOOT_TEMPLATES = {
     weapon: [
-      { name:'生鏽短劍', atk:4, crit:2, minRarity:'common' },
-      { name:'學徒橡木杖', atk:5, crit:3, minRarity:'common' },
-      { name:'哥布林鋸齒匕首', atk:7, crit:5, minRarity:'uncommon' },
-      { name:'秘銀長劍', atk:10, crit:6, minRarity:'rare' },
-      { name:'賢者真言法杖', atk:12, crit:9, minRarity:'rare' },
-      { name:'烈焰符文戰斧', atk:16, crit:8, minRarity:'epic' },
-      { name:'聖劍・五十音之光', atk:22, crit:15, minRarity:'legendary' }
+      { name:'生鏽短劍', atk:4, crit:2, minRarity:'common', visWeapon:'short_sword' },
+      { name:'學徒橡木杖', atk:5, crit:3, minRarity:'common', visWeapon:'staff' },
+      { name:'哥布林鋸齒匕首', atk:7, crit:5, minRarity:'uncommon', visWeapon:'daggers' },
+      { name:'秘銀長劍', atk:10, crit:6, minRarity:'rare', visWeapon:'sword_shield' },
+      { name:'賢者真言法杖', atk:12, crit:9, minRarity:'rare', visWeapon:'star_staff' },
+      { name:'烈焰符文戰斧', atk:16, crit:8, minRarity:'epic', visWeapon:'battleaxe' },
+      { name:'聖劍・五十音之光', atk:22, crit:15, minRarity:'legendary', visWeapon:'holy_greatsword' }
     ],
     armor: [
-      { name:'粗麻冒險斗篷', hp:18, def:2, minRarity:'common' },
-      { name:'硬皮輕甲', hp:26, def:3, minRarity:'common' },
-      { name:'矮人鎖子甲', hp:38, def:5, minRarity:'uncommon' },
-      { name:'精靈微光法袍', hp:48, def:6, minRarity:'rare' },
-      { name:'暗影潛行披風', hp:56, def:8, minRarity:'epic' },
-      { name:'古代紅龍鱗鎧', hp:85, def:12, minRarity:'legendary' }
+      { name:'粗麻冒險斗篷', hp:18, def:2, minRarity:'common', visOutfit:'traveler', visColor:'leather', visCape:'short_cape' },
+      { name:'硬皮輕甲', hp:26, def:3, minRarity:'common', visOutfit:'ranger', visColor:'forest', visCape:'short_cape' },
+      { name:'矮人鎖子甲', hp:38, def:5, minRarity:'uncommon', visOutfit:'knight', visColor:'silver', visCape:'short_cape' },
+      { name:'精靈微光法袍', hp:48, def:6, minRarity:'rare', visOutfit:'robe', visColor:'royal', visCape:'fairy_wings' },
+      { name:'暗影潛行披風', hp:56, def:8, minRarity:'epic', visOutfit:'ranger', visColor:'obsidian', visCape:'long_cape' },
+      { name:'古代紅龍鱗鎧', hp:85, def:12, minRarity:'legendary', visOutfit:'dragon', visColor:'crimson', visCape:'demon_wings' }
     ],
     relic: [
-      { name:'幸運兔腳', drop:8, gold:8, minRarity:'common' },
-      { name:'記憶水晶碎片', drop:10, xp:12, minRarity:'uncommon' },
-      { name:'貪婪哥布林指環', drop:14, gold:22, minRarity:'rare' },
-      { name:'賢者單片眼鏡', crit:10, xp:20, minRarity:'rare' },
-      { name:'命運二十面聖骰', crit:14, drop:18, minRarity:'epic' },
-      { name:'太古魔導書殘頁', atk:10, drop:25, gold:25, xp:25, minRarity:'legendary' }
+      { name:'幸運兔腳', drop:8, gold:8, minRarity:'common', visRelic:'clover' },
+      { name:'記憶水晶碎片', drop:10, xp:12, minRarity:'uncommon', visRelic:'crystal' },
+      { name:'貪婪哥布林指環', drop:14, gold:22, minRarity:'rare', visRelic:'ring' },
+      { name:'賢者單片眼鏡', crit:10, xp:20, minRarity:'rare', visRelic:'star' },
+      { name:'命運二十面聖骰', crit:14, drop:18, minRarity:'epic', visRelic:'d20' },
+      { name:'太古魔導書殘頁', atk:10, drop:25, gold:25, xp:25, minRarity:'legendary', visRelic:'tome' }
     ]
   };
+
+  function resolveItemVisual(item) {
+    if (!item) return null;
+    if (item.visWeapon || item.visOutfit || item.visRelic) return item;
+    const pool = LOOT_TEMPLATES[item.slot] || [];
+    const matched = pool.find(t => item.name && item.name.includes(t.name));
+    return matched || pool[0] || null;
+  }
 
   const PREFIXES = {
     common: ['旅人的', '舊式的', '實用的'],
@@ -1824,6 +1864,25 @@
     return map[rar] || map.common;
   }
 
+  function getEffectiveHeroAppearance(baseAvatar) {
+    const av = Object.assign(getDefaultAvatar(), baseAvatar || {});
+    const eq = (typeof state !== 'undefined' && state && state.equipped) ? state.equipped : null;
+    const syncLook = (typeof state === 'undefined' || !state || state.showEquippedLook !== false);
+    if (syncLook && eq) {
+      const wVis = resolveItemVisual(eq.weapon);
+      if (wVis && wVis.visWeapon) av.weapon = wVis.visWeapon;
+      const aVis = resolveItemVisual(eq.armor);
+      if (aVis) {
+        if (aVis.visOutfit) av.outfit = aVis.visOutfit;
+        if (aVis.visColor) av.outfitColor = aVis.visColor;
+        if (aVis.visCape) av.cape = aVis.visCape;
+      }
+    }
+    const rVis = eq ? resolveItemVisual(eq.relic) : null;
+    av._relicVis = (rVis && rVis.visRelic) ? rVis.visRelic : null;
+    return av;
+  }
+
   /**
    * Renders the customizable 32x36 Chibi Pixel Hero onto any canvas context!
    * @param {CanvasRenderingContext2D} targetCtx
@@ -1835,7 +1894,7 @@
    * @param {boolean} flashWhite - Hit flash state
    */
   function drawPixelHero(targetCtx, ox, oy, scale, avatar, tick, flashWhite = false) {
-    const av = Object.assign(getDefaultAvatar(), avatar || {});
+    const av = getEffectiveHeroAppearance(avatar);
     const skin = findOpt(AVATAR_OPTIONS.skins, av.skin);
     const hair = findOpt(AVATAR_OPTIONS.hairColors, av.hairColor);
     const eye  = findOpt(AVATAR_OPTIONS.eyeColors, av.eyeColor);
@@ -2245,41 +2304,55 @@
       P.rect(6, 9 + hy, 3, 1, '#c9363d'); P.rect(5, 10 + hy, 2, 1, '#8c1e29');
     }
 
-    // === LAYER 8: Weapon & Off-hand (Only weapon blade/gem takes rarity enchantment!) ===
+    // === LAYER 8: Weapon & Off-hand (Distinct visual models per equipped weapon!) ===
     const wy = bob;
-    if (av.weapon === 'sword_shield') {
-      // Kite Shield in Left Hand
+    if (av.weapon === 'short_sword') {
+      // Compact starter short iron blade (no shield yet, upgrades dramatically!)
+      P.rect(22, 16 + wy, 4, 8, O);
+      P.rect(23, 17 + wy, 2, 6, ench.base);
+      P.rect(23, 17 + wy, 1, 5, ench.hi);
+      P.rect(21, 23 + wy, 6, 2, '#9c7a4c');
+      P.rect(23, 25 + wy, 2, 3, '#5c3620');
+    } else if (av.weapon === 'sword_shield') {
+      // Kite Shield in Left Hand + Gleaming Knight Sword in Right Hand
       P.rect(4, 21 + wy, 6, 8, O);
       P.rect(5, 22 + wy, 4, 6, cloth.base);
       P.rect(5, 22 + wy, 4, 1, G_BASE);
       P.rect(6, 23 + wy, 2, 4, G_HI);
-      // Gleaming Knight Sword in Right Hand
       P.rect(22, 11 + wy, 4, 13, O);
       P.rect(23, 12 + wy, 2, 11, ench.base);
       P.rect(23, 12 + wy, 1, 10, ench.hi);
       P.px(23, 11 + wy, ench.hi);
-      // Crossguard & hilt
       P.rect(21, 23 + wy, 6, 2, G_BASE); P.px(23, 23 + wy, ench.gem);
       P.rect(23, 25 + wy, 2, 3, '#6e3d21');
       P.rect(23, 28 + wy, 2, 1, G_HI);
     } else if (av.weapon === 'staff') {
-      // Arcane Staff with Floating Crystal Orb!
+      // Wooden Apprentice Staff with Crystal
       P.rect(23, 14 + wy, 3, 18, O);
       P.rect(24, 15 + wy, 1, 16, '#8c5a3c');
       P.rect(22, 13 + wy, 5, 2, G_BASE);
-      // Floating Orb
       const orbY = (flutter ? -1 : 0) + wy;
       P.rect(22, 8 + orbY, 5, 5, O);
       P.rect(23, 9 + orbY, 3, 3, ench.base);
       P.px(23, 9 + orbY, '#ffffff');
       P.px(25, 11 + orbY, ench.gem);
+    } else if (av.weapon === 'star_staff') {
+      // Ornate Golden Sage Star Staff with Radiant Crescent!
+      P.rect(23, 13 + wy, 3, 19, O);
+      P.rect(24, 14 + wy, 1, 17, '#e8b343');
+      P.rect(21, 10 + wy, 7, 4, O);
+      P.rect(22, 11 + wy, 5, 2, G_HI);
+      P.px(21, 9 + wy, G_HI); P.px(27, 9 + wy, G_HI);
+      const orbY = (flutter ? -1 : 0) + wy;
+      P.rect(22, 5 + orbY, 5, 5, O);
+      P.rect(23, 6 + orbY, 3, 3, ench.gem);
+      P.px(24, 7 + orbY, '#ffffff');
+      P.px(24, 4 + orbY, '#fffbe0');
     } else if (av.weapon === 'daggers') {
-      // Twin Shadow Daggers!
-      // Left dagger
+      // Twin Shadow/Goblin Daggers!
       P.rect(4, 21 + wy, 3, 7, O);
       P.rect(5, 22 + wy, 1, 4, ench.hi);
       P.rect(4, 26 + wy, 3, 1, G_BASE);
-      // Right dagger
       P.rect(23, 19 + wy, 4, 9, O);
       P.rect(24, 20 + wy, 2, 5, ench.base);
       P.rect(24, 20 + wy, 1, 4, ench.hi);
@@ -2291,34 +2364,94 @@
       P.px(24, 14 + wy, '#b87a46'); P.px(25, 15 + wy, '#b87a46'); P.px(26, 17 + wy, '#8c542b');
       P.rect(26, 17 + wy, 2, 7, '#8c542b'); P.px(26, 20 + wy, G_HI);
       P.px(25, 24 + wy, '#b87a46'); P.px(24, 26 + wy, '#b87a46');
-      // Bowstring
       P.rect(23, 15 + wy, 1, 11, '#e8e0d0');
-      // Nocked enchanted arrow!
       P.rect(22, 20 + wy, 7, 1, ench.hi);
       P.px(29, 20 + wy, ench.gem);
+    } else if (av.weapon === 'battleaxe') {
+      // Blazing Flame Rune Double-Bladed Battleaxe!
+      P.rect(23, 9 + wy, 3, 21, O);
+      P.rect(24, 10 + wy, 1, 19, '#6e3d21');
+      // Left & Right curved flaming axe heads
+      P.rect(19, 10 + wy, 5, 8, O);
+      P.rect(25, 10 + wy, 6, 8, O);
+      P.rect(20, 11 + wy, 3, 6, '#e05034'); P.rect(20, 11 + wy, 1, 6, '#ffcf5c');
+      P.rect(26, 11 + wy, 4, 6, '#e05034'); P.rect(29, 11 + wy, 1, 6, '#fff08a');
+      P.rect(23, 13 + wy, 3, 2, ench.gem); // Central arcane rune
     } else if (av.weapon === 'greatsword') {
       // Massive Heroic Greatsword!
       P.rect(22, 6 + wy, 5, 18, O);
       P.rect(23, 7 + wy, 3, 16, ench.base);
       P.rect(23, 7 + wy, 1, 15, ench.hi);
       P.rect(25, 8 + wy, 1, 14, ench.mid);
-      P.rect(24, 10 + wy, 1, 8, ench.gem); // Central rune fuller
+      P.rect(24, 10 + wy, 1, 8, ench.gem);
       P.rect(20, 23 + wy, 9, 2, G_BASE); P.rect(23, 23 + wy, 3, 2, G_HI);
       P.rect(23, 25 + wy, 3, 4, '#54301c');
       P.rect(23, 29 + wy, 3, 2, G_BASE);
+    } else if (av.weapon === 'holy_greatsword') {
+      // Mythic Radiant Holy Sword of the 50 Runes!
+      P.rect(22, 4 + wy, 6, 20, O);
+      P.rect(23, 5 + wy, 4, 18, '#ffd966');
+      P.rect(24, 5 + wy, 2, 17, '#fffbe0');
+      P.rect(24, 8 + wy, 1, 10, '#73f0ff'); // Radiant rune core
+      // Winged golden crossguard
+      P.rect(19, 22 + wy, 12, 3, O);
+      P.rect(20, 23 + wy, 10, 1, '#fff394');
+      P.px(20, 22 + wy, '#ffffff'); P.px(29, 22 + wy, '#ffffff');
+      P.rect(23, 25 + wy, 3, 4, '#8c2d2d');
+      P.rect(23, 29 + wy, 3, 2, '#ffd36b');
     } else if (av.weapon === 'grimoire') {
       // Levitating Arcane Spellbook!
       const by = (flutter ? -1 : 0) + wy;
       P.rect(22, 16 + by, 8, 9, O);
       P.rect(23, 17 + by, 6, 7, cloth.mid);
-      P.rect(24, 17 + by, 5, 6, '#fff8e5'); // Pages
-      P.rect(25, 19 + by, 3, 1, ench.gem);  // Glowing runes on page
+      P.rect(24, 17 + by, 5, 6, '#fff8e5');
+      P.rect(25, 19 + by, 3, 1, ench.gem);
       P.rect(25, 21 + by, 2, 1, ench.gem);
-      P.px(26, 14 + by, ench.hi);           // Floating magic spark
+      P.px(26, 14 + by, ench.hi);
       P.px(29, 15 + by, ench.gem);
     }
 
-    // === LAYER 9: Tasteful Orbiting Sparkles for Rare+/Epic/Legendary Gear (NO ugly box!) ===
+    // === LAYER 9: Floating Equipped Relic Companion (Left Shoulder Hover!) ===
+    if (av._relicVis) {
+      const ry = Math.round(Math.sin(tick * 0.12) * 1.5);
+      if (av._relicVis === 'clover') {
+        P.rect(2, 8 + ry, 5, 5, O);
+        P.px(3, 9 + ry, '#6be08b'); P.px(5, 9 + ry, '#6be08b');
+        P.px(4, 10 + ry, '#fff08a');
+        P.px(3, 11 + ry, '#3eb563'); P.px(5, 11 + ry, '#3eb563');
+      } else if (av._relicVis === 'crystal') {
+        P.rect(2, 6 + ry, 5, 7, O);
+        P.rect(3, 7 + ry, 3, 5, '#5ce6ff');
+        P.rect(3, 7 + ry, 1, 4, '#ffffff');
+        P.px(4, 11 + ry, '#2885c7');
+      } else if (av._relicVis === 'ring') {
+        P.rect(2, 7 + ry, 5, 5, O);
+        P.rect(3, 8 + ry, 3, 3, '#ffd36b');
+        P.px(4, 9 + ry, '#14100d');
+        P.px(4, 7 + ry, '#ff4d6d'); // Ruby gem on top of ring
+      } else if (av._relicVis === 'star') {
+        P.px(4, 6 + ry, '#fffbe0');
+        P.rect(2, 8 + ry, 5, 1, '#ffd36b');
+        P.rect(4, 6 + ry, 1, 5, '#ffd36b');
+        P.px(4, 8 + ry, '#ffffff');
+      } else if (av._relicVis === 'd20') {
+        // Floating Crimson & Gold D&D D20 Relic!!
+        P.rect(2, 6 + ry, 6, 6, O);
+        P.rect(3, 7 + ry, 4, 4, '#c9363d');
+        P.rect(3, 7 + ry, 4, 1, '#ffd36b');
+        P.px(4, 8 + ry, '#ffffff'); P.px(5, 9 + ry, '#fff099');
+        P.px(3, 10 + ry, '#ffd36b'); P.px(6, 10 + ry, '#ffd36b');
+      } else if (av._relicVis === 'tome') {
+        // Floating Golden Mythic Grimoire!
+        P.rect(1, 6 + ry, 7, 7, O);
+        P.rect(2, 7 + ry, 5, 5, '#8c2d8f');
+        P.rect(3, 7 + ry, 4, 4, '#fff8e0');
+        P.rect(4, 8 + ry, 2, 1, '#ffd36b');
+        P.rect(4, 10 + ry, 2, 1, '#5ce6ff');
+      }
+    }
+
+    // === LAYER 10: Tasteful Orbiting Sparkles for Rare+/Epic/Legendary Gear (NO ugly box!) ===
     if (!flashWhite && ench.glow) {
       const rar = state.equipped && state.equipped.weapon ? state.equipped.weapon.rarity : 'common';
       const moteCount = rar === 'legendary' ? 4 : (rar === 'epic' ? 3 : 2);
@@ -2725,9 +2858,12 @@
       totalWrong: 0,
       monstersSlain: 0,
       bossesSlain: 0,
+      bossClearedFloors: {},
+      completedFloors: {},
+      showEquippedLook: true,
       equipped: {
-        weapon: { id:'starter_w', slot:'weapon', name:'學徒生鏽短劍', rarity:'common', atk:3, crit:2, sell:8 },
-        armor:  { id:'starter_a', slot:'armor',  name:'粗麻冒險斗篷', rarity:'common', hp:12, def:1, sell:8 },
+        weapon: { id:'starter_w', slot:'weapon', name:'學徒生鏽短劍', rarity:'common', atk:3, crit:2, sell:8, visWeapon:'short_sword' },
+        armor:  { id:'starter_a', slot:'armor',  name:'粗麻冒險斗篷', rarity:'common', hp:12, def:1, sell:8, visOutfit:'traveler', visColor:'leather', visCape:'short_cape' },
         relic:  null
       },
       bag: [],
@@ -2744,7 +2880,10 @@
       settings: Object.assign({ voice:false, sfx:false }, parsed.settings || {}),
       equipped: Object.assign(createDefaultState().equipped, parsed.equipped || {}),
       bag: Array.isArray(parsed.bag) ? parsed.bag.slice(0, 30) : [],
-      kanaStats: (parsed.kanaStats && typeof parsed.kanaStats === 'object') ? parsed.kanaStats : {}
+      kanaStats: (parsed.kanaStats && typeof parsed.kanaStats === 'object') ? parsed.kanaStats : {},
+      bossClearedFloors: (parsed.bossClearedFloors && typeof parsed.bossClearedFloors === 'object') ? parsed.bossClearedFloors : {},
+      completedFloors: (parsed.completedFloors && typeof parsed.completedFloors === 'object') ? parsed.completedFloors : {},
+      showEquippedLook: parsed.showEquippedLook !== false
     });
   }
 
@@ -3283,6 +3422,10 @@
   const previewCtx = previewCanvas ? previewCanvas.getContext('2d') : null;
   if (previewCtx) previewCtx.imageSmoothingEnabled = false;
 
+  const gearCanvas = document.getElementById('gearPreviewCanvas');
+  const gearCtx = gearCanvas ? gearCanvas.getContext('2d') : null;
+  if (gearCtx) gearCtx.imageSmoothingEnabled = false;
+
   function spawnParticles(x, y, color, count = 14, speed = 2.6) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
@@ -3300,6 +3443,38 @@
 
   function spawnFloatingText(x, y, text, color = '#ffd36b', big = false) {
     anim.floatingTexts.push({ x, y, text, color, big, life: 46, maxLife: 46 });
+  }
+
+  function renderGearPreview() {
+    if (!gearCtx) return;
+    const w = gearCanvas.width;  // 96 (32 * 3)
+    const h = gearCanvas.height; // 108 (36 * 3)
+    gearCtx.clearRect(0, 0, w, h);
+
+    // Compact warm dungeon pedestal backdrop
+    gearCtx.fillStyle = '#191411';
+    gearCtx.fillRect(0, 0, w, h);
+    gearCtx.fillStyle = '#231c17';
+    for (let row = 0; row < 6; row++) {
+      const yy = row * 16;
+      const off = (row % 2) * 14;
+      for (let col = -1; col < 4; col++) {
+        gearCtx.fillRect(col * 28 + off + 1, yy + 1, 26, 14);
+      }
+    }
+    const glow = gearCtx.createRadialGradient(48, 56, 6, 48, 56, 44);
+    glow.addColorStop(0, 'rgba(255, 204, 102, 0.18)');
+    glow.addColorStop(1, 'rgba(255, 204, 102, 0)');
+    gearCtx.fillStyle = glow;
+    gearCtx.fillRect(0, 0, w, h);
+
+    gearCtx.fillStyle = '#2b221c';
+    gearCtx.fillRect(0, 92, w, 16);
+    gearCtx.fillStyle = '#473a30';
+    gearCtx.fillRect(0, 92, w, 2);
+
+    // Crisp 3x integer scale (32*3=96, 36*3=108)
+    drawPixelHero(gearCtx, 0, 0, 3, state.avatar, anim.tick, false);
   }
 
   function renderCreatorPreview() {
@@ -3347,9 +3522,11 @@
     const floor = FLOORS.find(f => f.id === state.floorId) || FLOORS[0];
     const pal = floor.palette;
 
-    // Also drive live Character Creator preview when open
+    // Also drive live Character Creator / Gear preview when open
     if (activeTab === 'creator') {
       renderCreatorPreview();
+    } else if (activeTab === 'gear') {
+      renderGearPreview();
     }
 
     ctx.save();
@@ -3876,6 +4053,7 @@
         onMonsterDefeated();
       } else {
         saveState();
+        checkFloorCompletionAndAdvance();
         nextPrompt();
       }
     } else {
@@ -4024,17 +4202,29 @@
       addCombatLog(`🏆 擊敗 ${m.name}！獲得 ${goldGain}G 與 ${xpGain} XP！`);
     }
 
-    // Advance wave
+    // Advance wave & record Boss clear
     if (!state.weaknessMode) {
       if (m.isBoss) {
         state.wave = 1;
-        addCombatLog(`🌟 恭喜通關 B${state.floorId}F 首領戰！可繼續刷寶或前往下一層探索！`);
+        if (!state.bossClearedFloors) state.bossClearedFloors = {};
+        state.bossClearedFloors[state.floorId] = true;
       } else {
         state.wave = Math.min(5, state.wave + 1);
       }
     }
 
     saveState();
+    const justCompletedFloor = checkFloorCompletionAndAdvance();
+    if (!state.weaknessMode && m.isBoss && !justCompletedFloor) {
+      const prog = getFloorProgress(state.floorId);
+      if (prog.isCompleted) {
+        addCombatLog(`🌟 B${state.floorId}F 首領已討伐（本層進度 100%）！可繼續刷寶或前往下一層！`);
+      } else {
+        const rem = Math.max(0, prog.total - prog.kanaDone);
+        addCombatLog(`🌟 擊破 B${state.floorId}F 首領（Boss +15% 完成）！再將剩餘 ${rem} 個假名練到 ★★★ 即達成 100% 自動進下一關！`);
+      }
+    }
+
     setTimeout(() => {
       spawnMonster();
     }, didDrop ? 450 : 280);
@@ -4082,6 +4272,12 @@
     if (base.drop) item.drop = Math.max(2, Math.round(base.drop * (0.7 + rIdx * 0.22)));
     if (base.gold) item.gold = Math.max(2, Math.round(base.gold * (0.7 + rIdx * 0.22)));
     if (base.xp)   item.xp   = Math.max(2, Math.round(base.xp * (0.7 + rIdx * 0.22)));
+    // Preserve visual model tags so equipping this gear changes the Hero's appearance!
+    if (base.visWeapon) item.visWeapon = base.visWeapon;
+    if (base.visOutfit) item.visOutfit = base.visOutfit;
+    if (base.visColor)  item.visColor  = base.visColor;
+    if (base.visCape)   item.visCape   = base.visCape;
+    if (base.visRelic)  item.visRelic  = base.visRelic;
     return item;
   }
 
@@ -4248,15 +4444,117 @@
 
     document.getElementById('potionCountBadge').textContent = state.potions;
     document.getElementById('hintScrollCount').textContent = state.hints > 0 ? `x${state.hints}` : '免費';
+    renderFloorProgressStrip();
+  }
+
+  /* =========================================================================
+   * 13.2 FLOOR LEARNING PROGRESS (0% ~ 100%) & AUTO-ADVANCE ENGINE
+   * ========================================================================= */
+  function getFloorProgress(floorId) {
+    const list = KANA_DB.filter(k => k.floor === floorId);
+    const total = list.length || 1;
+    let pts = 0;
+    let kanaDone = 0;
+    for (const item of list) {
+      const st = state.kanaStats[item.k];
+      if (!st) continue;
+      const effStars = st.cursed ? Math.min(1, st.stars || 0) : Math.min(3, st.stars || 0);
+      pts += effStars;
+      if ((st.stars || 0) >= 3 && !st.cursed) kanaDone++;
+    }
+    const kanaPct = Math.round((pts / (total * 3)) * 85);
+    const bossCleared = !!(state.bossClearedFloors && state.bossClearedFloors[floorId]);
+    const pct = Math.min(100, kanaPct + (bossCleared ? 15 : 0));
+    return {
+      pct,
+      kanaDone,
+      total,
+      bossCleared,
+      readyForBoss: kanaDone >= total && !bossCleared,
+      isCompleted: pct >= 100
+    };
+  }
+
+  function renderFloorProgressStrip() {
+    const row = document.getElementById('floorProgressRow');
+    const lbl = document.getElementById('floorProgressLabel');
+    const bar = document.getElementById('floorProgressBar');
+    const det = document.getElementById('floorProgressDetail');
+    const bossBtn = document.getElementById('btnChallengeBossNow');
+    if (!row || !lbl || !bar || !det || !bossBtn) return;
+
+    if (state.weaknessMode) {
+      const weakLeft = getWeakKanaList().length;
+      lbl.textContent = '🎯 弱點特訓房';
+      lbl.className = 'font-bold text-[#ff9c8a] whitespace-nowrap shrink-0';
+      bar.style.width = weakLeft === 0 ? '100%' : '50%';
+      det.textContent = `剩餘弱點 ${weakLeft} 字`;
+      bossBtn.classList.add('hidden');
+      return;
+    }
+
+    const floor = FLOORS.find(f => f.id === state.floorId) || FLOORS[0];
+    const prog = getFloorProgress(floor.id);
+    if (prog.isCompleted) {
+      lbl.textContent = `🏆 ${floor.code} 100% 精通！`;
+      lbl.className = 'font-bold text-[#7ce8a0] whitespace-nowrap shrink-0';
+    } else {
+      lbl.textContent = `${floor.code} 進度 ${prog.pct}%`;
+      lbl.className = 'font-bold text-[#ffd36b] whitespace-nowrap shrink-0';
+    }
+    bar.style.width = `${prog.pct}%`;
+    det.textContent = `假名 ${prog.kanaDone}/${prog.total} · Boss ${prog.bossCleared ? '✓' : '✕'}`;
+    const showBossShortcut = prog.readyForBoss && !(currentMonster && currentMonster.isBoss);
+    bossBtn.classList.toggle('hidden', !showBossShortcut);
+  }
+
+  function summonFloorBossNow() {
+    state.weaknessMode = false;
+    state.wave = 5;
+    saveState();
+    spawnMonster();
+  }
+
+  function checkFloorCompletionAndAdvance() {
+    if (state.weaknessMode) return false;
+    const prog = getFloorProgress(state.floorId);
+    if (!prog.isCompleted) return false;
+    if (!state.completedFloors) state.completedFloors = {};
+    if (state.completedFloors[state.floorId]) return false;
+
+    state.completedFloors[state.floorId] = true;
+    saveState();
+    SFX.loot();
+    spawnParticles(240, 110, '#ffd36b', 36, 4.0);
+    renderHeaderAndHud();
+    renderFloorBar();
+
+    const curFloor = FLOORS.find(f => f.id === state.floorId);
+    if (state.floorId < FLOORS.length) {
+      const nextId = state.floorId + 1;
+      const nextFloor = FLOORS.find(f => f.id === nextId);
+      addCombatLog(`🏆 恭喜【${curFloor.code} ${curFloor.name}】達成 100% 學習進度！即將自動展開下一關【${nextFloor.code} ${nextFloor.name}】戰前預習！`);
+      setTimeout(() => {
+        openFloorStudyModal(nextId, { autoAdvanceFrom: curFloor.id });
+      }, 650);
+    } else {
+      addCombatLog('👑 恭喜制霸 B1F～B6F 全部 100%！你已經是真正的五十音地下城大宗師！');
+    }
+    return true;
   }
 
   function renderFloorBar() {
     const bar = document.getElementById('floorBar');
     bar.innerHTML = FLOORS.map(f => {
       const active = !state.weaknessMode && state.floorId === f.id;
-      return `<button onclick="selectFloor(${f.id})" class="pixel-btn ${active ? 'pixel-btn-gold' : ''} px-2.5 py-1 text-xs whitespace-nowrap flex items-center gap-1" title="${f.desc}">
+      const prog = getFloorProgress(f.id);
+      const badge = prog.isCompleted
+        ? `<span class="text-[#7ce8a0] font-bold">✓</span>`
+        : (prog.pct > 0 ? `<span class="font-pixel text-[10px] text-[#cbb894]">${prog.pct}%</span>` : '');
+      return `<button onclick="selectFloor(${f.id})" class="pixel-btn ${active ? 'pixel-btn-gold' : ''} px-2.5 py-1 text-xs whitespace-nowrap flex items-center gap-1" title="${f.desc}（目前進度 ${prog.pct}%）">
         <span class="font-pixel font-bold">${f.code}</span>
         <span>${f.rowsLabel}</span>
+        ${badge}
       </button>`;
     }).join('');
   }
@@ -4455,20 +4753,46 @@
     });
   }
 
-  function openFloorStudyModal() {
-    const floor = FLOORS.find(f => f.id === state.floorId) || FLOORS[0];
+  let studyModalTargetFloor = 1;
+  let studyModalTotalCards = 0;
+  let studyReviewedSet = new Set();
+
+  function openFloorStudyModal(targetFloorId = state.floorId, opts = {}) {
+    const floor = FLOORS.find(f => f.id === targetFloorId) || FLOORS[0];
     const list = KANA_DB.filter(k => k.floor === floor.id);
+    studyModalTargetFloor = floor.id;
+    studyModalTotalCards = list.length;
+    studyReviewedSet = new Set();
+
     document.getElementById('studyModalTitle').textContent = `📜 ${floor.code} ${floor.name}（${floor.rowsLabel}）戰前速記卡`;
+    const banner = document.getElementById('studyMilestoneBanner');
+    const bannerText = document.getElementById('studyMilestoneText');
+    if (opts && opts.autoAdvanceFrom) {
+      const fromF = FLOORS.find(f => f.id === opts.autoAdvanceFrom);
+      bannerText.innerHTML = `<strong class="text-[#ffd36b]">恭喜【${fromF ? fromF.code + ' ' + fromF.name : '本關'}】達成 100% 學習進度！</strong><br/>已自動為你準備下一關 <strong>${floor.code} ${floor.name}（${floor.rowsLabel}）</strong> 的戰前預習，看完後點下方按鈕就能直接開打！`;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+
+    document.getElementById('studyReviewCounter').textContent = `已點擊預習：0/${list.length}`;
+    const startBtn = document.getElementById('btnStudyStartFloor');
+    if (startBtn) {
+      startBtn.textContent = (floor.id !== state.floorId || state.weaknessMode)
+        ? `⚔️ 完成預習，開始 ${floor.code} ${floor.name}！`
+        : `⚔️ 完成預習，開始挑戰 ${floor.code}！`;
+    }
+
     document.getElementById('studyModalBody').innerHTML = list.map(k => `
-      <div onclick="speakJP('${k.k}', true)" class="parchment-card p-2.5 flex items-start gap-3 cursor-pointer hover:border-[#ffd36b] transition">
+      <div data-study-kana="${k.k}" onclick="markStudyCardReviewed('${k.k}', this)" class="parchment-card p-2.5 flex items-start gap-3 cursor-pointer hover:border-[#ffd36b] transition">
         <div class="w-12 h-12 rounded bg-[#14110f] border border-[#7a5d36] flex flex-col items-center justify-center shrink-0">
           <span class="font-jp text-2xl font-extrabold text-[#fff4d4] leading-none">${k.k}</span>
           <span class="font-pixel text-[11px] text-[#7ce8a0]">${k.r}</span>
         </div>
-        <div class="text-xs space-y-0.5 min-w-0">
-          <div class="flex items-center gap-1.5">
+        <div class="text-xs space-y-0.5 min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-1.5">
             <span class="px-1.5 py-0.2 rounded bg-[#3b2c1a] text-[#ffd36b] font-bold">字源：${k.origin}</span>
-            <span class="text-[#8f7d65]">🔊 點擊發音</span>
+            <span class="study-badge text-[10px] text-[#8f7d65]">🔊 點擊發音</span>
           </div>
           <div class="text-[#f1e3c6]">${k.tip}</div>
           <div class="text-[#ffb5a8] text-[11px]">${k.diff}</div>
@@ -4476,6 +4800,42 @@
       </div>
     `).join('');
     document.getElementById('studyModal').classList.remove('hidden');
+  }
+
+  function markStudyCardReviewed(kanaChar, cardEl) {
+    speakJP(kanaChar, true);
+    studyReviewedSet.add(kanaChar);
+    if (cardEl) {
+      cardEl.style.borderColor = '#67d98c';
+      const badge = cardEl.querySelector('.study-badge');
+      if (badge) {
+        badge.textContent = '✓ 已預習';
+        badge.className = 'study-badge text-[10px] font-bold text-[#7ce8a0]';
+      }
+    }
+    const counter = document.getElementById('studyReviewCounter');
+    if (counter) {
+      const done = studyReviewedSet.size;
+      counter.textContent = done >= studyModalTotalCards
+        ? `✅ 全部預習完成！（${done}/${studyModalTotalCards}）`
+        : `已點擊預習：${done}/${studyModalTotalCards}`;
+    }
+  }
+
+  function finishFloorStudyAndStart() {
+    closeFloorStudyModal();
+    if (activeTab !== 'combat') switchTab('combat');
+    const targetId = studyModalTargetFloor || state.floorId;
+    if (targetId !== state.floorId || state.weaknessMode) {
+      selectFloor(targetId);
+    } else {
+      const floor = FLOORS.find(f => f.id === state.floorId);
+      addCombatLog(`📖 完成 ${floor.code} 戰前預習！準備迎戰魔物！`);
+      if (state.combatMode === 'type') {
+        const inp = document.getElementById('romajiInput');
+        if (inp) setTimeout(() => inp.focus(), 40);
+      }
+    }
   }
 
   function closeFloorStudyModal() {
@@ -4495,6 +4855,16 @@
     renderHeaderAndHud();
   }
 
+  function toggleEquippedLookSync(enabled) {
+    state.showEquippedLook = !!enabled;
+    saveState();
+    renderGearTab();
+    if (activeTab === 'creator') renderCreatorUI();
+    addCombatLog(state.showEquippedLook
+      ? '✨ 已啟用「套用裝備外觀」，穿戴武器與護甲會即時改變角色造型！'
+      : '🎨 已切換為「捏臉幻化外觀」，保留你在捏角色工坊設定的服裝與武器造型！');
+  }
+
   function equipItemById(itemId) {
     const idx = state.bag.findIndex(i => i.id === itemId);
     if (idx === -1) return;
@@ -4503,13 +4873,16 @@
     state.equipped[item.slot] = item;
     state.bag.splice(idx, 1);
     if (prev) state.bag.unshift(prev);
+    // Automatically show the newly equipped gear's visual model on the Hero!
+    state.showEquippedLook = true;
     const totals = getHeroTotals();
     state.hp = Math.min(totals.maxHp, state.hp + (item.hp || 0));
     SFX.loot();
     saveState();
     renderGearTab();
     renderHeaderAndHud();
-    addCombatLog(`⚔️ 已裝備【${RARITIES[item.rarity].label}】${item.name}！`);
+    renderGearPreview();
+    addCombatLog(`⚔️ 已裝備【${RARITIES[item.rarity].label}】${item.name}！✨ 角色外觀已換上新造型！`);
   }
 
   function sellItemById(itemId) {
@@ -4549,6 +4922,10 @@
     state.hasNewBagItem = false;
     const totals = getHeroTotals();
     document.getElementById('gearHeroLvl').textContent = `Lv.${state.level} ${CLASSES[state.heroClass].name}`;
+
+    const syncToggle = document.getElementById('gearLookSyncToggle');
+    if (syncToggle) syncToggle.checked = state.showEquippedLook !== false;
+    renderGearPreview();
 
     ['fighter', 'mage', 'rogue'].forEach(c => {
       const btn = document.getElementById('clsBtn' + c[0].toUpperCase() + c.slice(1));
@@ -4710,6 +5087,9 @@
 
   function setAvatarProp(prop, val) {
     state.avatar[prop] = val;
+    if (['outfit', 'outfitColor', 'cape', 'weapon'].includes(prop)) {
+      state.showEquippedLook = false;
+    }
     saveState();
     SFX.hit();
     renderCreatorUI();
@@ -4727,6 +5107,7 @@
     state.heroName = p.name;
     state.heroClass = p.heroClass;
     state.avatar = { ...p.avatar };
+    state.showEquippedLook = false;
     const totals = getHeroTotals();
     state.hp = Math.min(state.hp, totals.maxHp);
     saveState();
@@ -4751,6 +5132,7 @@
       cape: pick(AVATAR_OPTIONS.capes),
       weapon: pick(AVATAR_OPTIONS.weapons)
     };
+    state.showEquippedLook = false;
     saveState();
     SFX.loot();
     renderCreatorUI();
