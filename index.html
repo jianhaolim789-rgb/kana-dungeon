@@ -970,9 +970,12 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <!-- Hero Class & Equipped Panel -->
         <div class="pixel-panel p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-[#ffd36b]">🛡️ 冒險者職業與裝備</h2>
-            <span id="gearHeroLvl" class="font-pixel text-xs text-[#cbb894]">Lv.1</span>
+            <div class="flex items-center gap-2">
+              <span class="font-pixel text-xs px-1.5 py-0.5 rounded bg-[#182230] border border-[#4f86c6] text-[#82c3ff]" title="分解多餘裝備可獲得秘銀鍛造碎片，用來強化已裝備武器護甲聖物！">💎 <span id="gearShardsCount">0</span></span>
+              <span id="gearHeroLvl" class="font-pixel text-xs text-[#cbb894]">Lv.1</span>
+            </div>
           </div>
 
           <!-- Class Switcher -->
@@ -998,8 +1001,11 @@
           <div class="pixel-panel-dark p-2 flex items-center justify-between gap-2.5">
             <canvas id="gearPreviewCanvas" width="96" height="108" style="image-rendering:pixelated;image-rendering:crisp-edges;width:84px;height:94px;" class="rounded bg-[#14100d] border border-[#4a3a2d] shrink-0"></canvas>
             <div class="space-y-1.5 flex-1 min-w-0">
-              <div class="text-xs font-bold text-[#ffd36b]">✨ 換裝即時外觀</div>
-              <p class="text-[11px] text-[#b8a382] leading-snug">裝備不同武器、護甲與聖物會直接改變角色造型與身旁浮空聖物！</p>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-[#ffd36b]">✨ 換裝即時外觀</span>
+                <span id="gearTotalPowerBadge" class="font-pixel text-[11px] text-[#ffe19c] bg-[#2e2315] border border-[#7a5d36] px-1.5 py-0.2 rounded">戰力 0</span>
+              </div>
+              <p class="text-[11px] text-[#b8a382] leading-snug">裝備會改變外觀，並附帶實戰特效、學習加成與套裝共鳴！</p>
               <label class="flex items-center gap-1.5 text-[11px] text-[#f1e3c6] cursor-pointer select-none">
                 <input id="gearLookSyncToggle" type="checkbox" checked onchange="toggleEquippedLookSync(this.checked)" class="accent-amber-500" />
                 <span>套用裝備外觀（關掉可改回捏臉幻化）</span>
@@ -1010,23 +1016,40 @@
           <!-- Total Stats -->
           <div class="pixel-panel-dark p-2.5 grid grid-cols-2 gap-2 text-xs font-pixel" id="gearStatsBox"></div>
 
-          <!-- 3 Equipped Slots -->
+          <!-- Active Equipment Perks & Set Resonance -->
+          <div id="gearSynergyBox" class="pixel-panel-dark p-2.5 space-y-1.5 text-[11px]"></div>
+
+          <!-- 3 Equipped Slots (with Forge Upgrade +1..+10) -->
           <div class="space-y-2" id="equippedSlotsBox"></div>
         </div>
 
         <!-- Bag / Inventory List -->
-        <div class="md:col-span-2 pixel-panel p-3.5 space-y-3">
+        <div class="md:col-span-2 pixel-panel p-3.5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold text-[#ffd36b]">🎒 戰利品背包 (<span id="bagCount">0</span>/30)</h2>
-              <p class="text-xs text-[#b09d7f]">打倒魔物與 Boss 隨機掉落裝備，多餘裝備可出售換金幣抽寶箱！</p>
+              <p class="text-xs text-[#b09d7f]">可一鍵穿最強裝、按階級快速出售，或分解成 💎 鍛造碎片來強化神裝！</p>
             </div>
-            <button onclick="sellCommonJunk()" class="pixel-btn px-2.5 py-1 text-xs border-[#8a6b3e] text-[#ffd36b]">
-              💰 一鍵賣出普通/精良裝
-            </button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnEquipBest" onclick="equipBestGear()" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs font-bold">
+                ⚡ 一鍵穿最強裝
+              </button>
+              <button id="btnSellWeaker" onclick="sellWeakerGear()" class="pixel-btn px-2.5 py-1.5 text-xs border-[#8a6b3e] text-[#ffe19c]" title="賣出背包中所有戰力低於目前穿戴裝備的非傳說裝">
+                🧹 賣較弱裝
+              </button>
+              <button id="btnSalvageLow" onclick="salvageLowTierGear()" class="pixel-btn px-2.5 py-1.5 text-xs border-[#4f86c6] text-[#82c3ff]" title="分解背包中所有普通與精良裝，換取 💎 鍛造碎片">
+                🔨 拆普通/精良換碎片
+              </button>
+            </div>
           </div>
 
-          <div id="inventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[420px] overflow-y-auto pr-1"></div>
+          <!-- Quick-Sell by Rarity Tier Row -->
+          <div id="quickSellBar" class="flex flex-wrap items-center gap-1.5 bg-[#16120f] border border-[#3d332b] rounded px-2.5 py-1.5 text-[11px]"></div>
+
+          <!-- Inline Action Toast -->
+          <div id="gearToastBanner" class="hidden text-xs font-bold px-3 py-1.5 rounded bg-[#18291d] border border-[#47a86b] text-[#98f2b6]"></div>
+
+          <div id="inventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[460px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
@@ -1688,6 +1711,174 @@
     const pool = LOOT_TEMPLATES[item.slot] || [];
     const matched = pool.find(t => item.name && item.name.includes(t.name));
     return matched || pool[0] || null;
+  }
+
+  /* =========================================================================
+   * 3.5 EQUIPMENT PERKS, POWER SCORE, FORGE UPGRADES & SET RESONANCE
+   * ========================================================================= */
+  const SHARD_VALUES = { common: 2, uncommon: 5, rare: 12, epic: 26, legendary: 55 };
+
+  const GEAR_PERKS = {
+    weapon: [
+      { id:'lifesteal',     icon:'🩸', name:'嗜血斬擊', desc: v => `答對命中回復 ${v}% 最大HP`,        vals:{ uncommon:5, rare:8, epic:11, legendary:15 } },
+      { id:'combo_boost',   icon:'🔥', name:'連擊專家', desc: v => `每次答對額外 +${v} 連擊`,          vals:{ uncommon:1, rare:1, epic:2,  legendary:2 } },
+      { id:'boss_slayer',   icon:'⚡', name:'破甲真言', desc: v => `對首領真單字傷害 +${v}%`,          vals:{ uncommon:22, rare:32, epic:45, legendary:60 } },
+      { id:'mastery_boost', icon:'✨', name:'真言領悟', desc: v => `答對 ${v}% 機率額外 +0.5★熟練`,   vals:{ uncommon:25, rare:40, epic:55, legendary:75 } }
+    ],
+    armor: [
+      { id:'first_shield',  icon:'🛡️', name:'堅韌護盾', desc: () => `每隻魔物首次答錯免除反擊傷害`,     vals:{ uncommon:1, rare:1, epic:1, legendary:1 } },
+      { id:'combo_guard',   icon:'🍀', name:'連擊守護', desc: () => `每場戰鬥首次答錯保留連擊不斷`,     vals:{ uncommon:1, rare:1, epic:1, legendary:1 } },
+      { id:'regen',         icon:'🌿', name:'戰後回春', desc: v => `擊敗魔物額外回復 +${v}% 最大HP`,   vals:{ uncommon:10, rare:15, epic:20, legendary:28 } },
+      { id:'thorns',        icon:'❄️', name:'荊棘反甲', desc: v => `受擊時反彈 ${v} 點傷害給魔物`,     vals:{ uncommon:12, rare:20, epic:32, legendary:48 } }
+    ],
+    relic: [
+      { id:'eliminate_one', icon:'🔮', name:'賢者直覺', desc: () => `選擇/辨形模式自動劃掉 1 個錯字`,   vals:{ uncommon:1, rare:1, epic:1, legendary:1 } },
+      { id:'free_hint',     icon:'📜', name:'捲軸回收', desc: v => `看提示 ${v}% 機率不消耗卷軸`,      vals:{ uncommon:45, rare:65, epic:85, legendary:100 } },
+      { id:'double_loot',   icon:'🎲', name:'雙倍掉寶', desc: v => `掉寶時 ${v}% 機率額外再掉 1 件`,   vals:{ uncommon:20, rare:30, epic:42, legendary:55 } },
+      { id:'mastery_boost', icon:'📖', name:'悟性啟發', desc: v => `答對 ${v}% 機率額外 +0.5★熟練`,   vals:{ uncommon:30, rare:45, epic:60, legendary:80 } }
+    ]
+  };
+
+  function rollItemPerk(slot, rarityKey) {
+    const pool = GEAR_PERKS[slot] || [];
+    if (!pool.length || rarityKey === 'common') return null;
+    if (rarityKey === 'uncommon' && Math.random() > 0.65) return null;
+    const def = pool[Math.floor(Math.random() * pool.length)];
+    return { id: def.id, val: def.vals[rarityKey] || def.vals.rare || 1 };
+  }
+
+  function getItemPerkMeta(item) {
+    if (!item) return null;
+    let perk = item.perk;
+    // Backfill deterministic perk for legacy rare+ items so old saves gain gear utility too!
+    if (!perk && item.rarity && item.rarity !== 'common' && item.rarity !== 'uncommon') {
+      const pool = GEAR_PERKS[item.slot] || [];
+      if (pool.length) {
+        let hash = 0;
+        const key = String(item.id || item.name || '');
+        for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+        const def = pool[hash % pool.length];
+        perk = { id: def.id, val: def.vals[item.rarity] || 1 };
+      }
+    }
+    if (!perk) return null;
+    const def = (GEAR_PERKS[item.slot] || []).find(p => p.id === perk.id);
+    if (!def) return null;
+    return { id: def.id, icon: def.icon, name: def.name, val: perk.val, text: def.desc(perk.val) };
+  }
+
+  function getItemEffectiveStats(item) {
+    if (!item) return { atk:0, hp:0, def:0, crit:0, drop:0, gold:0, xp:0, upgrade:0 };
+    const up = Math.max(0, Math.min(10, item.upgrade || 0));
+    const mult = 1 + up * 0.15;
+    return {
+      upgrade: up,
+      atk:  item.atk  ? Math.round(item.atk * mult)  : 0,
+      hp:   item.hp   ? Math.round(item.hp * mult)   : 0,
+      def:  item.def  ? Math.round(item.def * mult)  : 0,
+      crit: item.crit ? Math.round(item.crit + up * 1) : 0,
+      drop: item.drop ? Math.round(item.drop + up * 2) : 0,
+      gold: item.gold ? Math.round(item.gold + up * 2) : 0,
+      xp:   item.xp   ? Math.round(item.xp + up * 2)   : 0
+    };
+  }
+
+  function getItemPowerScore(item) {
+    if (!item) return 0;
+    const s = getItemEffectiveStats(item);
+    const rarBonus = { common:0, uncommon:6, rare:16, epic:32, legendary:56 }[item.rarity] || 0;
+    const perkBonus = getItemPerkMeta(item) ? 14 : 0;
+    return Math.round(
+      s.atk * 5 +
+      s.hp * 0.8 +
+      s.def * 4 +
+      s.crit * 2.5 +
+      s.drop * 1.4 +
+      s.gold * 1.1 +
+      s.xp * 1.3 +
+      rarBonus +
+      perkBonus
+    );
+  }
+
+  function getForgeUpgradeCost(item) {
+    const up = (item && item.upgrade) || 0;
+    return {
+      shards: 6 + up * 5,
+      gold: 25 + up * 20,
+      maxed: up >= 10
+    };
+  }
+
+  function getSetResonance() {
+    const order = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
+    const items = ['weapon', 'armor', 'relic'].map(s => state.equipped[s]).filter(Boolean);
+    const countAtLeast = minRar => items.filter(it => order.indexOf(it.rarity) >= order.indexOf(minRar)).length;
+    if (countAtLeast('legendary') >= 2) {
+      return {
+        tier: 'legendary',
+        label: '👑 傳說神格共鳴（2件+傳說）',
+        desc: '全攻擊 +30%、經驗 +35%、自帶連擊守護＆悟性加速！',
+        atkPct: 30, xpBonus: 35, dropBonus: 15, bonusMasteryChance: 35, bonusComboGuard: true
+      };
+    }
+    if (countAtLeast('epic') >= 2) {
+      return {
+        tier: 'epic',
+        label: '🐉 史詩龍魂共鳴（2件+史詩）',
+        desc: '全攻擊 +20%、經驗 +20%、答對 20% 加速假名熟練！',
+        atkPct: 20, xpBonus: 20, dropBonus: 10, bonusMasteryChance: 20, bonusComboGuard: false
+      };
+    }
+    if (countAtLeast('rare') >= 2) {
+      return {
+        tier: 'rare',
+        label: '💎 秘銀共鳴（2件+稀有）',
+        desc: '全攻擊 +12%、掉寶 +8%、經驗 +12%！',
+        atkPct: 12, xpBonus: 12, dropBonus: 8, bonusMasteryChance: 0, bonusComboGuard: false
+      };
+    }
+    return {
+      tier: 'none',
+      label: '未觸發套裝共鳴',
+      desc: '穿戴 2 件以上「稀有／史詩／傳說」裝備即可覺醒共鳴加成！',
+      atkPct: 0, xpBonus: 0, dropBonus: 0, bonusMasteryChance: 0, bonusComboGuard: false
+    };
+  }
+
+  function getActiveGearEffects() {
+    const res = getSetResonance();
+    const fx = {
+      lifesteal: 0,
+      comboBoost: 0,
+      bossSlayer: 0,
+      masteryBoost: res.bonusMasteryChance || 0,
+      firstShield: false,
+      comboGuard: !!res.bonusComboGuard,
+      regen: 0,
+      thorns: 0,
+      eliminateOne: false,
+      freeHint: 0,
+      doubleLoot: 0,
+      list: []
+    };
+    ['weapon', 'armor', 'relic'].forEach(slot => {
+      const pm = getItemPerkMeta(state.equipped[slot]);
+      if (!pm) return;
+      fx.list.push(pm);
+      if (pm.id === 'lifesteal')     fx.lifesteal += pm.val;
+      if (pm.id === 'combo_boost')   fx.comboBoost += pm.val;
+      if (pm.id === 'boss_slayer')   fx.bossSlayer += pm.val;
+      if (pm.id === 'mastery_boost') fx.masteryBoost = Math.min(95, fx.masteryBoost + pm.val);
+      if (pm.id === 'first_shield')  fx.firstShield = true;
+      if (pm.id === 'combo_guard')   fx.comboGuard = true;
+      if (pm.id === 'regen')         fx.regen += pm.val;
+      if (pm.id === 'thorns')        fx.thorns += pm.val;
+      if (pm.id === 'eliminate_one') fx.eliminateOne = true;
+      if (pm.id === 'free_hint')     fx.freeHint = Math.min(100, fx.freeHint + pm.val);
+      if (pm.id === 'double_loot')   fx.doubleLoot = Math.min(90, fx.doubleLoot + pm.val);
+    });
+    return fx;
   }
 
   const PREFIXES = {
@@ -2846,6 +3037,7 @@
       xp: 0,
       hp: 115,
       gold: 50,
+      shards: 0,
       potions: 3,
       hints: 5,
       floorId: 1,
@@ -2862,8 +3054,8 @@
       completedFloors: {},
       showEquippedLook: true,
       equipped: {
-        weapon: { id:'starter_w', slot:'weapon', name:'學徒生鏽短劍', rarity:'common', atk:3, crit:2, sell:8, visWeapon:'short_sword' },
-        armor:  { id:'starter_a', slot:'armor',  name:'粗麻冒險斗篷', rarity:'common', hp:12, def:1, sell:8, visOutfit:'traveler', visColor:'leather', visCape:'short_cape' },
+        weapon: { id:'starter_w', slot:'weapon', name:'學徒生鏽短劍', rarity:'common', atk:3, crit:2, sell:8, visWeapon:'short_sword', upgrade:0 },
+        armor:  { id:'starter_a', slot:'armor',  name:'粗麻冒險斗篷', rarity:'common', hp:12, def:1, sell:8, visOutfit:'traveler', visColor:'leather', visCape:'short_cape', upgrade:0 },
         relic:  null
       },
       bag: [],
@@ -2876,6 +3068,7 @@
   function normalizeState(parsed) {
     if (!parsed || typeof parsed !== 'object') return createDefaultState();
     return Object.assign(createDefaultState(), parsed, {
+      shards: Math.max(0, Number(parsed.shards) || 0),
       avatar: Object.assign(getDefaultAvatar(), parsed.avatar || {}),
       settings: Object.assign({ voice:false, sfx:false }, parsed.settings || {}),
       equipped: Object.assign(createDefaultState().equipped, parsed.equipped || {}),
@@ -3360,14 +3553,21 @@
     ['weapon', 'armor', 'relic'].forEach(slot => {
       const item = state.equipped[slot];
       if (!item) return;
-      hp += item.hp || 0;
-      atk += item.atk || 0;
-      def += item.def || 0;
-      crit += item.crit || 0;
-      drop += item.drop || 0;
-      gold += item.gold || 0;
-      xp += item.xp || 0;
+      const eff = getItemEffectiveStats(item);
+      hp += eff.hp;
+      atk += eff.atk;
+      def += eff.def;
+      crit += eff.crit;
+      drop += eff.drop;
+      gold += eff.gold;
+      xp += eff.xp;
     });
+
+    // Apply Set Resonance bonuses from wearing 2+ Rare/Epic/Legendary gear!
+    const res = getSetResonance();
+    if (res.atkPct > 0) atk = Math.round(atk * (1 + res.atkPct / 100));
+    drop += res.dropBonus || 0;
+    xp += res.xpBonus || 0;
 
     if (state.combatMode === 'type') {
       drop += 40;
@@ -3393,6 +3593,7 @@
   let currentPrompt = null; // { isWord, display, romaji, aliases, meaning, kanaObj, choices, usedHint }
   let awaitingContinue = false;
   let lastDroppedItem = null;
+  let monsterBattleFlags = { shieldUsed: false, comboGuardUsed: false };
   let combatLogs = ['▶ 踏入五十音地下城！按 [1-4] 或輸入羅馬拼音即可施法攻擊魔物。'];
 
   // Canvas animation state (480x240 logical pixel canvas)
@@ -3929,6 +4130,7 @@
    * 11. COMBAT LOOP, D20 ROLLS, LOOT DROPS & LEVELING
    * ========================================================================= */
   function spawnMonster() {
+    monsterBattleFlags = { shieldUsed: false, comboGuardUsed: false };
     const floor = FLOORS.find(f => f.id === state.floorId) || FLOORS[0];
     if (state.weaknessMode) {
       const weakCount = getWeakKanaList().length;
@@ -3959,6 +4161,17 @@
     document.getElementById('activePromptArea').classList.remove('hidden');
     document.getElementById('inlineHintBox').classList.add('hidden');
     currentPrompt = buildPrompt();
+
+    // Relic Perk: Sage's Intuition (🔮 賢者直覺) eliminates 1 wrong choice in Choice/Reverse mode!
+    const gearFx = getActiveGearEffects();
+    if (gearFx.eliminateOne && currentPrompt && Array.isArray(currentPrompt.choices)) {
+      const wrongOnes = currentPrompt.choices.filter(c => !c.correct);
+      if (wrongOnes.length > 0) {
+        const pick = wrongOnes[Math.floor(Math.random() * wrongOnes.length)];
+        pick.eliminated = true;
+      }
+    }
+
     renderCombatUI();
     if (state.combatMode === 'type') {
       const inp = document.getElementById('romajiInput');
@@ -3992,42 +4205,58 @@
   function handleAnswer(isCorrect, userAnswerText = '') {
     if (awaitingContinue || !currentMonster || currentMonster.hp <= 0 || !currentPrompt) return;
     const totals = getHeroTotals();
+    const gearFx = getActiveGearEffects();
 
     if (isCorrect) {
       state.totalCorrect++;
-      state.combo++;
+      state.combo += 1 + (gearFx.comboBoost || 0);
       if (state.combo > state.bestCombo) state.bestCombo = state.combo;
 
-      // Update Kana Mastery SRS
+      // Update Kana Mastery SRS (+ Gear/Resonance Mastery Acceleration!)
+      let triggeredMasteryBoost = false;
+      const rollMasteryBonus = gearFx.masteryBoost > 0 && (Math.random() * 100 < gearFx.masteryBoost);
       if (currentPrompt.isWord) {
         for (const ch of currentPrompt.display) {
           if (KANA_MAP[ch]) {
             const st = getKanaStat(ch);
             st.right++;
-            st.stars = Math.min(5, st.stars + 1);
+            st.stars = Math.min(5, st.stars + 1 + (rollMasteryBonus ? 0.5 : 0));
             if (st.stars >= 2) st.cursed = false;
           }
         }
+        triggeredMasteryBoost = rollMasteryBonus;
       } else {
         const st = getKanaStat(currentPrompt.display);
         st.right++;
-        st.stars = Math.min(5, st.stars + (state.combatMode === 'type' ? 1 : (st.stars < 4 ? 1 : 0.5)));
-        st.stars = Math.min(5, Math.round(st.stars * 2) / 2);
+        const baseGain = state.combatMode === 'type' ? 1 : (st.stars < 4 ? 1 : 0.5);
+        const extra = rollMasteryBonus ? 0.5 : 0;
+        if (extra > 0 && st.stars < 5) triggeredMasteryBoost = true;
+        st.stars = Math.min(5, Math.round((st.stars + baseGain + extra) * 2) / 2);
         if (st.right >= st.wrong + 2) st.cursed = false;
       }
 
       // Speak Japanese confirmation if voice is on!
       speakJP(currentPrompt.display);
 
-      // D20 Attack Calculation
+      // D20 Attack Calculation (+ Boss Slayer Weapon Perk)
       const roll = rollD20(state.combo >= 5);
       const isCrit = roll === 20 || (Math.random() * 100 < totals.crit && roll >= 14);
       const comboMult = 1 + Math.min(0.6, state.combo * 0.06);
       const modeMult = state.combatMode === 'type' ? 1.25 : 1.0;
       const wordMult = currentPrompt.isWord ? 1.45 : 1.0;
-      let dmg = Math.round((totals.atk + Math.floor(roll / 3)) * comboMult * modeMult * wordMult * (isCrit ? 1.85 : 1));
+      const bossMult = (currentMonster.isBoss && gearFx.bossSlayer > 0) ? (1 + gearFx.bossSlayer / 100) : 1.0;
+      let dmg = Math.round((totals.atk + Math.floor(roll / 3)) * comboMult * modeMult * wordMult * bossMult * (isCrit ? 1.85 : 1));
 
       currentMonster.hp = Math.max(0, currentMonster.hp - dmg);
+
+      // Lifesteal Weapon Perk
+      let lifeHealNote = '';
+      if (gearFx.lifesteal > 0 && state.hp < totals.maxHp) {
+        const stealHp = Math.max(2, Math.round(totals.maxHp * gearFx.lifesteal / 100));
+        state.hp = Math.min(totals.maxHp, state.hp + stealHp);
+        spawnFloatingText(anim.heroX + 32, 118, `+${stealHp} HP`, '#7ce8a0', false);
+        lifeHealNote = ` · 🩸吸血+${stealHp}`;
+      }
 
       // Visual & Audio Feedback
       anim.heroOffset = 26;
@@ -4047,7 +4276,8 @@
       document.getElementById('hudDiceReadout').textContent = `🎲 d20: ${roll}${isCrit ? ' CRIT!' : ''}`;
 
       const meaningNote = currentPrompt.isWord ? `（${currentPrompt.display} = ${currentPrompt.romaji}「${currentPrompt.meaning}」）` : `（${currentPrompt.display} = ${currentPrompt.romaji}）`;
-      addCombatLog(`${isCrit ? '⚡ 暴擊！' : '⚔️ 命中！'}詠唱 ${meaningNote}，對 ${currentMonster.name} 造成 ${dmg} 傷害！`);
+      const perkNote = (triggeredMasteryBoost ? ' · ✨裝備加速熟練+0.5★' : '') + lifeHealNote;
+      addCombatLog(`${isCrit ? '⚡ 暴擊！' : '⚔️ 命中！'}詠唱 ${meaningNote}，對 ${currentMonster.name} 造成 ${dmg} 傷害${perkNote}！`);
 
       if (currentMonster.hp <= 0) {
         onMonsterDefeated();
@@ -4057,9 +4287,15 @@
         nextPrompt();
       }
     } else {
-      // WRONG ANSWER -> Monster Counter-Attack + Mandatory Sage's Note Correction!
+      // WRONG ANSWER -> Monster Counter-Attack (+ Armor Shield / Combo Guard / Thorns Perks!)
       state.totalWrong++;
-      state.combo = 0;
+      let comboSaved = false;
+      if (gearFx.comboGuard && state.combo > 0 && !monsterBattleFlags.comboGuardUsed) {
+        monsterBattleFlags.comboGuardUsed = true;
+        comboSaved = true;
+      } else {
+        state.combo = 0;
+      }
 
       // Mark Kana as Cursed / Weakness
       if (currentPrompt.isWord) {
@@ -4079,21 +4315,41 @@
       }
 
       const roll = Math.floor(Math.random() * 6) + 1;
-      const dmgTaken = Math.max(4, currentMonster.atk - Math.floor(totals.def * 0.6));
-      state.hp = Math.max(0, state.hp - dmgTaken);
+      let dmgTaken = Math.max(4, currentMonster.atk - Math.floor(totals.def * 0.6));
+      let shieldBlocked = false;
+      if (gearFx.firstShield && !monsterBattleFlags.shieldUsed) {
+        monsterBattleFlags.shieldUsed = true;
+        shieldBlocked = true;
+        dmgTaken = 0;
+      } else {
+        state.hp = Math.max(0, state.hp - dmgTaken);
+      }
+
+      // Thorns Armor Perk reflects damage back to monster!
+      let thornsDmg = 0;
+      if (gearFx.thorns > 0 && currentMonster.hp > 1) {
+        thornsDmg = Math.min(currentMonster.hp - 1, gearFx.thorns);
+        currentMonster.hp -= thornsDmg;
+        spawnFloatingText(anim.monsterX + 32, 118, `❄️ -${thornsDmg}`, '#82c3ff', false);
+      }
 
       anim.monsterOffset = -26;
-      anim.heroFlash = 8;
-      anim.heroOffset = -12;
-      anim.shake = 5;
-      anim.slashVfx = { type: 'monster_hit', color: '#ff4d4d', life: 12, maxLife: 12 };
-      spawnParticles(anim.heroX + 32, 168, '#ff4d4d', 16, 2.6);
-      spawnFloatingText(anim.heroX + 32, 128, `-${dmgTaken} HP`, '#ff6b6b', true);
+      anim.heroFlash = shieldBlocked ? 0 : 8;
+      anim.heroOffset = shieldBlocked ? 0 : -12;
+      anim.shake = shieldBlocked ? 2 : 5;
+      anim.slashVfx = { type: 'monster_hit', color: shieldBlocked ? '#82c3ff' : '#ff4d4d', life: 12, maxLife: 12 };
+      spawnParticles(anim.heroX + 32, 168, shieldBlocked ? '#82c3ff' : '#ff4d4d', 16, 2.6);
+      spawnFloatingText(anim.heroX + 32, 128, shieldBlocked ? '🛡️ 護盾免傷!' : `-${dmgTaken} HP`, shieldBlocked ? '#82c3ff' : '#ff6b6b', true);
       SFX.miss();
-      showDiceToast(`🎲 d20 = ${roll} · 施法失誤！`, false);
+      showDiceToast(shieldBlocked ? `🛡️ 堅韌護盾擋下反擊！` : `🎲 d20 = ${roll} · 施法失誤！`, false);
       document.getElementById('hudDiceReadout').textContent = `🎲 d20: ${roll} MISS`;
 
-      addCombatLog(`💥 詠唱失誤！${currentMonster.name} 反擊造成 ${dmgTaken} 傷害！正確是「${currentPrompt.display} = ${currentPrompt.romaji}」。`);
+      const extraDefenseNotes = [
+        shieldBlocked ? '🛡️ 護盾擋下傷害' : `反擊造成 ${dmgTaken} 傷害`,
+        comboSaved ? `🍀 連擊 x${state.combo} 守護成功` : '',
+        thornsDmg > 0 ? `❄️ 荊棘反甲 -${thornsDmg}` : ''
+      ].filter(Boolean).join(' · ');
+      addCombatLog(`💥 詠唱失誤！${extraDefenseNotes}！正確是「${currentPrompt.display} = ${currentPrompt.romaji}」。`);
 
       // Check defeat -> Revive gently at Camp without losing gear!
       if (state.hp <= 0) {
@@ -4152,6 +4408,7 @@
 
   function onMonsterDefeated() {
     const totals = getHeroTotals();
+    const gearFx = getActiveGearEffects();
     const m = currentMonster;
     state.monstersSlain++;
     if (m.isBoss) state.bossesSlain++;
@@ -4173,13 +4430,14 @@
       addCombatLog(`🎉 升級！你達到了 Lv.${state.level}，最大生命值與攻擊力提升並完全回血！`);
     }
 
-    // Small post-battle heal (15% HP) so dungeon runs feel brisk
+    // Post-battle heal (15% base + Armor Regen Perk!)
     if (!leveledUp) {
-      const healAmt = Math.round(totals.maxHp * 0.15);
+      const healPct = 0.15 + (gearFx.regen || 0) / 100;
+      const healAmt = Math.round(totals.maxHp * healPct);
       state.hp = Math.min(totals.maxHp, state.hp + healAmt);
     }
 
-    // Loot Drop Roll! Bosses = 100% Rare+ drop!
+    // Loot Drop Roll! Bosses = 100% Rare+ drop! (+ Relic Double Loot Perk!)
     const didDrop = m.isBoss || (Math.random() * 100 < totals.drop);
     if (didDrop) {
       const item = generateLoot(state.floorId, m.isBoss);
@@ -4197,6 +4455,19 @@
       SFX.loot();
       spawnParticles(anim.monsterX + 32, 160, '#ffd36b', 30, 3.6);
       addCombatLog(`🏆 擊敗 ${m.name}！獲得 ${goldGain}G、${xpGain} XP，並掉落【${RARITIES[item.rarity].label}】${item.name}！`);
+
+      // Double Loot Relic trigger!
+      if (gearFx.doubleLoot > 0 && Math.random() * 100 < gearFx.doubleLoot) {
+        const bonusItem = generateLoot(state.floorId, m.isBoss);
+        if (state.bag.length < 30) {
+          state.bag.unshift(bonusItem);
+          state.hasNewBagItem = true;
+          addCombatLog(`🎲 聖物【雙倍掉寶】觸發！額外掉落【${RARITIES[bonusItem.rarity].label}】${bonusItem.name}！`);
+        } else {
+          state.gold += bonusItem.sell;
+          addCombatLog(`🎲 雙倍掉寶觸發！背包已滿自動換成 ${bonusItem.sell}G！`);
+        }
+      }
     } else {
       spawnParticles(anim.monsterX + 32, 168, '#e0ab48', 18, 2.8);
       addCombatLog(`🏆 擊敗 ${m.name}！獲得 ${goldGain}G 與 ${xpGain} XP！`);
@@ -4263,7 +4534,8 @@
       slot,
       rarity: rarityKey,
       name: `${prefix}${base.name}${plus}`,
-      sell: Math.round(RARITIES[rarityKey].sell * (1 + (floorId - 1) * 0.25))
+      sell: Math.round(RARITIES[rarityKey].sell * (1 + (floorId - 1) * 0.25)),
+      upgrade: 0
     };
     if (base.atk)  item.atk  = Math.max(1, Math.round(base.atk * mult));
     if (base.hp)   item.hp   = Math.max(5, Math.round(base.hp * mult));
@@ -4272,6 +4544,8 @@
     if (base.drop) item.drop = Math.max(2, Math.round(base.drop * (0.7 + rIdx * 0.22)));
     if (base.gold) item.gold = Math.max(2, Math.round(base.gold * (0.7 + rIdx * 0.22)));
     if (base.xp)   item.xp   = Math.max(2, Math.round(base.xp * (0.7 + rIdx * 0.22)));
+    const rolledPerk = rollItemPerk(slot, rarityKey);
+    if (rolledPerk) item.perk = rolledPerk;
     // Preserve visual model tags so equipping this gear changes the Hero's appearance!
     if (base.visWeapon) item.visWeapon = base.visWeapon;
     if (base.visOutfit) item.visOutfit = base.visOutfit;
@@ -4283,14 +4557,15 @@
 
   function formatItemStats(item) {
     if (!item) return '空欄位';
+    const eff = getItemEffectiveStats(item);
     const parts = [];
-    if (item.atk)  parts.push(`攻擊 +${item.atk}`);
-    if (item.hp)   parts.push(`生命 +${item.hp}`);
-    if (item.def)  parts.push(`防禦 +${item.def}`);
-    if (item.crit) parts.push(`暴擊 +${item.crit}%`);
-    if (item.drop) parts.push(`掉寶 +${item.drop}%`);
-    if (item.gold) parts.push(`金幣 +${item.gold}%`);
-    if (item.xp)   parts.push(`經驗 +${item.xp}%`);
+    if (eff.atk)  parts.push(`攻擊 +${eff.atk}`);
+    if (eff.hp)   parts.push(`生命 +${eff.hp}`);
+    if (eff.def)  parts.push(`防禦 +${eff.def}`);
+    if (eff.crit) parts.push(`暴擊 +${eff.crit}%`);
+    if (eff.drop) parts.push(`掉寶 +${eff.drop}%`);
+    if (eff.gold) parts.push(`金幣 +${eff.gold}%`);
+    if (eff.xp)   parts.push(`經驗 +${eff.xp}%`);
     return parts.join(' · ');
   }
 
@@ -4304,7 +4579,9 @@
     const nameEl = document.getElementById('lootDropName');
     nameEl.textContent = item.name;
     nameEl.style.color = RARITIES[item.rarity].color;
-    document.getElementById('lootDropStats').textContent = formatItemStats(item);
+    const pm = getItemPerkMeta(item);
+    const statsText = formatItemStats(item);
+    document.getElementById('lootDropStats').textContent = pm ? `${statsText} ｜ ${pm.icon}${pm.name}` : statsText;
   }
 
   function quickEquipLastDrop() {
@@ -4616,12 +4893,27 @@
     } else {
       typeArea.classList.add('hidden');
       choiceArea.classList.remove('hidden');
+
+      // Ensure Sage's Intuition relic applies immediately even if equipped mid-prompt
+      const gearFx = getActiveGearEffects();
+      if (gearFx.eliminateOne && currentPrompt.choices && !currentPrompt.choices.some(c => c.eliminated)) {
+        const wrongs = currentPrompt.choices.filter(c => !c.correct);
+        if (wrongs.length > 0) wrongs[Math.floor(Math.random() * wrongs.length)].eliminated = true;
+      }
+
       choiceArea.innerHTML = currentPrompt.choices.map((ch, idx) => {
         const isRev = state.combatMode === 'reverse';
         const len = ch.label.length;
         const txtCls = isRev
           ? (len >= 4 ? 'font-jp text-lg sm:text-xl' : 'font-jp text-2xl sm:text-3xl')
           : (len >= 8 ? 'font-pixel text-sm sm:text-base' : (len >= 5 ? 'font-pixel text-base sm:text-lg' : 'font-pixel text-lg sm:text-xl'));
+        if (ch.eliminated) {
+          return `
+          <button disabled class="pixel-btn px-2 py-2.5 text-center flex flex-col items-center justify-center gap-0.5 min-w-0 opacity-35 cursor-not-allowed border-dashed border-[#6b4d8a]">
+            <span class="text-[10px] font-bold text-[#d68aff]">🔮 聖物排除</span>
+            <span class="${txtCls} font-bold text-[#9e8c72] line-through truncate max-w-full">${ch.label}</span>
+          </button>`;
+        }
         return `
         <button onclick="selectChoice(${idx})" class="pixel-btn px-2 py-2.5 text-center flex flex-col items-center justify-center gap-0.5 group min-w-0">
           <span class="text-[11px] font-pixel text-[#8f7d65] group-hover:text-[#ffd36b]">[${idx + 1}]</span>
@@ -4634,28 +4926,35 @@
   function selectChoice(idx) {
     if (!currentPrompt || awaitingContinue) return;
     const ch = currentPrompt.choices[idx];
-    if (!ch) return;
+    if (!ch || ch.eliminated) return;
     handleAnswer(ch.correct, ch.label);
   }
 
   function useHint() {
     if (!currentPrompt || awaitingContinue) return;
     const box = document.getElementById('inlineHintBox');
+    let savedScroll = false;
     if (!currentPrompt.usedHint && state.hints > 0) {
-      state.hints--;
+      const gearFx = getActiveGearEffects();
+      if (gearFx.freeHint > 0 && Math.random() * 100 < gearFx.freeHint) {
+        savedScroll = true;
+      } else {
+        state.hints--;
+      }
       currentPrompt.usedHint = true;
       saveState();
       renderHeaderAndHud();
     }
+    const saveNote = savedScroll ? `<div class="text-[#7ce8a0] font-bold">📜 聖物「捲軸回收」發動！本次免費查看不消耗卷軸！</div>` : '';
     if (currentPrompt.isWord) {
       const breakdown = [...currentPrompt.display].map(ch => {
         const e = KANA_MAP[ch];
         return e ? `<strong>${e.k}</strong>(字源:${e.origin})` : ch;
       }).join(' · ');
-      box.innerHTML = `<div>💡 中文意思：<strong>${currentPrompt.meaning}</strong></div><div>🔍 字源線索：${breakdown}</div>`;
+      box.innerHTML = `${saveNote}<div>💡 中文意思：<strong>${currentPrompt.meaning}</strong></div><div>🔍 字源線索：${breakdown}</div>`;
     } else {
       const k = currentPrompt.kanaObj;
-      box.innerHTML = `<div>📜 漢字字源：<strong>「${k.origin}」</strong> ｜ 💡 ${k.tip}</div><div class="text-[#ffb5a8]">⚠️ ${k.diff}</div>`;
+      box.innerHTML = `${saveNote}<div>📜 漢字字源：<strong>「${k.origin}」</strong> ｜ 💡 ${k.tip}</div><div class="text-[#ffb5a8]">⚠️ ${k.diff}</div>`;
     }
     box.classList.remove('hidden');
     SFX.heal();
@@ -4865,6 +5164,18 @@
       : '🎨 已切換為「捏臉幻化外觀」，保留你在捏角色工坊設定的服裝與武器造型！');
   }
 
+  function showGearToast(msg, ok = true) {
+    const el = document.getElementById('gearToastBanner');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = ok
+      ? 'text-xs font-bold px-3 py-1.5 rounded bg-[#18291d] border border-[#47a86b] text-[#98f2b6]'
+      : 'text-xs font-bold px-3 py-1.5 rounded bg-[#361717] border border-[#b84b4b] text-[#ffb3b3]';
+    el.classList.remove('hidden');
+    clearTimeout(showGearToast._t);
+    showGearToast._t = setTimeout(() => el.classList.add('hidden'), 4200);
+  }
+
   function equipItemById(itemId) {
     const idx = state.bag.findIndex(i => i.id === itemId);
     if (idx === -1) return;
@@ -4876,13 +5187,60 @@
     // Automatically show the newly equipped gear's visual model on the Hero!
     state.showEquippedLook = true;
     const totals = getHeroTotals();
-    state.hp = Math.min(totals.maxHp, state.hp + (item.hp || 0));
+    const eff = getItemEffectiveStats(item);
+    state.hp = Math.min(totals.maxHp, state.hp + (eff.hp || 0));
     SFX.loot();
     saveState();
     renderGearTab();
     renderHeaderAndHud();
     renderGearPreview();
-    addCombatLog(`⚔️ 已裝備【${RARITIES[item.rarity].label}】${item.name}！✨ 角色外觀已換上新造型！`);
+    const upTag = item.upgrade ? ` (+${item.upgrade})` : '';
+    addCombatLog(`⚔️ 已裝備【${RARITIES[item.rarity].label}】${item.name}${upTag}！✨ 角色外觀已換上新造型！`);
+    showGearToast(`⚔️ 已裝備【${RARITIES[item.rarity].label}】${item.name}${upTag}（戰力 ${getItemPowerScore(item)}）！`, true);
+  }
+
+  function equipBestGear() {
+    const slotNames = { weapon:'武器', armor:'護甲', relic:'聖物' };
+    const changed = [];
+    ['weapon', 'armor', 'relic'].forEach(slot => {
+      const cur = state.equipped[slot];
+      const curScore = getItemPowerScore(cur);
+      let bestIdx = -1;
+      let bestScore = curScore;
+      state.bag.forEach((item, idx) => {
+        if (item.slot !== slot) return;
+        const sc = getItemPowerScore(item);
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestIdx = idx;
+        }
+      });
+      if (bestIdx !== -1) {
+        const nextItem = state.bag[bestIdx];
+        state.bag.splice(bestIdx, 1);
+        if (cur) state.bag.push(cur);
+        state.equipped[slot] = nextItem;
+        changed.push(`${slotNames[slot]}→${nextItem.name}`);
+      }
+    });
+
+    if (changed.length === 0) {
+      SFX.hit();
+      showGearToast('✨ 你身上穿的已經是全身最強裝備囉！', true);
+      return;
+    }
+
+    state.showEquippedLook = true;
+    const totals = getHeroTotals();
+    state.hp = Math.min(totals.maxHp, Math.max(state.hp, Math.round(totals.maxHp * 0.8)));
+    SFX.loot();
+    saveState();
+    renderGearTab();
+    renderHeaderAndHud();
+    renderGearPreview();
+    const msg = `⚡ 一鍵換裝完成！已自動裝備最強 ${changed.join('、')}！`;
+    addCombatLog(msg);
+    showGearToast(msg, true);
   }
 
   function sellItemById(itemId) {
@@ -4895,6 +5253,63 @@
     saveState();
     renderGearTab();
     renderHeaderAndHud();
+    showGearToast(`💰 已出售【${RARITIES[item.rarity].label}】${item.name}，獲得 ${item.sell}G！`, true);
+  }
+
+  function sellItemsByRarity(rarityKey) {
+    const targets = state.bag.filter(i => i.rarity === rarityKey);
+    const rarLabel = (RARITIES[rarityKey] || RARITIES.common).label;
+    if (targets.length === 0) {
+      showGearToast(`背包裡目前沒有【${rarLabel}】階級的裝備。`, false);
+      return;
+    }
+    if ((rarityKey === 'epic' || rarityKey === 'legendary') && !confirm(`確定要一次賣掉背包裡全部 ${targets.length} 件【${rarLabel}】裝備嗎？`)) {
+      return;
+    }
+    let earned = 0;
+    state.bag = state.bag.filter(item => {
+      if (item.rarity === rarityKey) {
+        earned += item.sell;
+        return false;
+      }
+      return true;
+    });
+    state.gold += earned;
+    SFX.loot();
+    saveState();
+    renderGearTab();
+    renderHeaderAndHud();
+    const msg = `💰 已一鍵賣出 ${targets.length} 件【${rarLabel}】裝備，獲得 ${earned}G！`;
+    addCombatLog(msg);
+    showGearToast(msg, true);
+  }
+
+  function sellWeakerGear() {
+    let earned = 0;
+    let sold = 0;
+    state.bag = state.bag.filter(item => {
+      if (item.rarity === 'legendary') return true; // Always protect Legendary gear
+      const cur = state.equipped[item.slot];
+      if (!cur) return true; // Keep if slot is empty
+      if (getItemPowerScore(item) <= getItemPowerScore(cur)) {
+        earned += item.sell;
+        sold++;
+        return false;
+      }
+      return true;
+    });
+    if (sold === 0) {
+      showGearToast('🧹 背包裡沒有比目前裝備更弱的非傳說裝備可賣！', false);
+      return;
+    }
+    state.gold += earned;
+    SFX.loot();
+    saveState();
+    renderGearTab();
+    renderHeaderAndHud();
+    const msg = `🧹 已賣出 ${sold} 件較弱裝備（已自動保留升級裝與傳說裝），獲得 ${earned}G！`;
+    addCombatLog(msg);
+    showGearToast(msg, true);
   }
 
   function sellCommonJunk() {
@@ -4914,14 +5329,91 @@
       saveState();
       renderGearTab();
       renderHeaderAndHud();
-      addCombatLog(`💰 出售了 ${sold} 件普通/精良裝備，獲得 ${earned}G！`);
+      const msg = `💰 出售了 ${sold} 件普通/精良裝備，獲得 ${earned}G！`;
+      addCombatLog(msg);
+      showGearToast(msg, true);
     }
+  }
+
+  function salvageItemById(itemId) {
+    const idx = state.bag.findIndex(i => i.id === itemId);
+    if (idx === -1) return;
+    const item = state.bag[idx];
+    const shardsGain = SHARD_VALUES[item.rarity] || 2;
+    state.bag.splice(idx, 1);
+    state.shards = (state.shards || 0) + shardsGain;
+    SFX.hit();
+    saveState();
+    renderGearTab();
+    renderHeaderAndHud();
+    showGearToast(`💎 已分解【${RARITIES[item.rarity].label}】${item.name}，獲得 +${shardsGain} 鍛造碎片！`, true);
+  }
+
+  function salvageLowTierGear() {
+    let gained = 0;
+    let count = 0;
+    state.bag = state.bag.filter(item => {
+      if (item.rarity === 'common' || item.rarity === 'uncommon') {
+        gained += SHARD_VALUES[item.rarity] || 2;
+        count++;
+        return false;
+      }
+      return true;
+    });
+    if (count === 0) {
+      showGearToast('背包裡沒有普通／精良裝備可分解成碎片！', false);
+      return;
+    }
+    state.shards = (state.shards || 0) + gained;
+    SFX.loot();
+    saveState();
+    renderGearTab();
+    renderHeaderAndHud();
+    const msg = `🔨 已分解 ${count} 件普通/精良裝，獲得 💎 +${gained} 鍛造碎片（可用於左側強化神裝）！`;
+    addCombatLog(msg);
+    showGearToast(msg, true);
+  }
+
+  function upgradeEquippedSlot(slot) {
+    const item = state.equipped[slot];
+    if (!item) return;
+    const cost = getForgeUpgradeCost(item);
+    if (cost.maxed) {
+      showGearToast(`👑 ${item.name} 已強化至最高等級 +10！`, true);
+      return;
+    }
+    if ((state.shards || 0) < cost.shards) {
+      showGearToast(`💎 鍛造碎片不足！需要 ${cost.shards} 碎片（目前 ${state.shards || 0}），快把多餘裝備分解吧！`, false);
+      return;
+    }
+    if (state.gold < cost.gold) {
+      showGearToast(`💰 金幣不足！需要 ${cost.gold}G（目前 ${state.gold}G）。`, false);
+      return;
+    }
+    state.shards -= cost.shards;
+    state.gold -= cost.gold;
+    item.upgrade = (item.upgrade || 0) + 1;
+    const totals = getHeroTotals();
+    state.hp = Math.min(totals.maxHp, state.hp + 15);
+    SFX.crit();
+    saveState();
+    renderGearTab();
+    renderHeaderAndHud();
+    const msg = `🔨 鍛造成功！${item.name} 強化至 +${item.upgrade}（全屬性提升、戰力 ${getItemPowerScore(item)}）！`;
+    addCombatLog(msg);
+    showGearToast(msg, true);
   }
 
   function renderGearTab() {
     state.hasNewBagItem = false;
     const totals = getHeroTotals();
     document.getElementById('gearHeroLvl').textContent = `Lv.${state.level} ${CLASSES[state.heroClass].name}`;
+    const shardsEl = document.getElementById('gearShardsCount');
+    if (shardsEl) shardsEl.textContent = state.shards || 0;
+
+    const totalPower = ['weapon', 'armor', 'relic'].reduce((sum, s) => sum + getItemPowerScore(state.equipped[s]), 0);
+    const powerBadge = document.getElementById('gearTotalPowerBadge');
+    if (powerBadge) powerBadge.textContent = `裝備戰力 ${totalPower}`;
 
     const syncToggle = document.getElementById('gearLookSyncToggle');
     if (syncToggle) syncToggle.checked = state.showEquippedLook !== false;
@@ -4941,6 +5433,22 @@
       <div>💰 金幣加成：<span class="text-[#ffd36b]">+${totals.goldBonus}%</span></div>
     `;
 
+    // Render Set Resonance & Active Gear Perks summary!
+    const synBox = document.getElementById('gearSynergyBox');
+    if (synBox) {
+      const res = getSetResonance();
+      const fx = getActiveGearEffects();
+      const resColor = res.tier === 'legendary' ? 'text-[#ffd466]' : (res.tier === 'epic' ? 'text-[#d68aff]' : (res.tier === 'rare' ? 'text-[#6bb6ff]' : 'text-[#9e8c72]'));
+      const perkLines = fx.list.length > 0
+        ? fx.list.map(p => `<div class="text-[#e6d5b8] leading-snug"><span class="text-[#ffd36b] font-bold">${p.icon} ${p.name}</span>：${p.text}</div>`).join('')
+        : `<div class="text-[#8f7d65]">尚未觸發詞綴特效（裝備「精良」以上物品會附帶實戰與學習特效！）</div>`;
+      synBox.innerHTML = `
+        <div class="font-bold ${resColor}">${res.label}</div>
+        <div class="text-[10px] text-[#cbb894] leading-snug">${res.desc}</div>
+        <div class="pt-1 border-t border-[#3d332b] space-y-0.5">${perkLines}</div>
+      `;
+    }
+
     const slotNames = { weapon:'武器欄位', armor:'護甲欄位', relic:'聖物欄位' };
     document.getElementById('equippedSlotsBox').innerHTML = ['weapon', 'armor', 'relic'].map(slot => {
       const item = state.equipped[slot];
@@ -4950,17 +5458,49 @@
           <div><div class="font-bold">${slotNames[slot]}</div><div>尚未裝備（打怪或抽寶箱獲取）</div></div>
         </div>`;
       }
-      return `<div class="parchment-card p-2.5 flex items-center gap-2.5 rarity-${item.rarity}">
-        <div class="w-9 h-9 rounded bg-[#14110f] border border-current flex items-center justify-center shrink-0">${getItemPixelSVG(slot, item.rarity)}</div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[10px] px-1 rounded badge-${item.rarity}">${RARITIES[item.rarity].label}</span>
-            <span class="text-xs font-bold truncate" style="color:${RARITIES[item.rarity].color}">${item.name}</span>
+      const pm = getItemPerkMeta(item);
+      const up = item.upgrade || 0;
+      const cost = getForgeUpgradeCost(item);
+      const canForge = !cost.maxed && (state.shards || 0) >= cost.shards && state.gold >= cost.gold;
+      return `<div class="parchment-card p-2.5 space-y-1.5 rarity-${item.rarity}">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded bg-[#14110f] border border-current flex items-center justify-center shrink-0">${getItemPixelSVG(slot, item.rarity)}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[10px] px-1 rounded badge-${item.rarity} shrink-0">${RARITIES[item.rarity].label}</span>
+                <span class="text-xs font-bold truncate" style="color:${RARITIES[item.rarity].color}">${item.name}${up > 0 ? ` <span class="text-[#7ce8a0]">+${up}</span>` : ''}</span>
+              </div>
+              <span class="font-pixel text-[10px] text-[#ffe19c] shrink-0">戰力${getItemPowerScore(item)}</span>
+            </div>
+            <div class="text-[11px] text-[#cbb894] truncate">${formatItemStats(item)}</div>
+            ${pm ? `<div class="text-[10px] text-[#98f2b6] truncate">${pm.icon} ${pm.name}：${pm.text}</div>` : ''}
           </div>
-          <div class="text-[11px] text-[#cbb894] truncate">${formatItemStats(item)}</div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#3d332b]/70">
+          <span class="text-[10px] text-[#9e8c72]">${cost.maxed ? '👑 已達最高鍛造等級 +10' : `強化 +${up + 1}：💎${cost.shards} · 💰${cost.gold}G`}</span>
+          <button onclick="upgradeEquippedSlot('${slot}')" ${cost.maxed ? 'disabled' : ''} class="pixel-btn ${canForge ? 'pixel-btn-gold' : ''} px-2 py-0.5 text-[10px] font-bold ${cost.maxed ? 'opacity-50' : ''}">
+            ${cost.maxed ? 'MAX' : `🔨 強化 +${up + 1}`}
+          </button>
         </div>
       </div>`;
     }).join('');
+
+    // Render Quick-Sell by Rarity Tier Bar!
+    const qBar = document.getElementById('quickSellBar');
+    if (qBar) {
+      const tiers = ['common', 'uncommon', 'rare', 'epic'];
+      const buttons = tiers.map(rk => {
+        const cnt = state.bag.filter(i => i.rarity === rk).length;
+        const goldSum = state.bag.filter(i => i.rarity === rk).reduce((s, i) => s + i.sell, 0);
+        const r = RARITIES[rk];
+        return `<button onclick="sellItemsByRarity('${rk}')" ${cnt === 0 ? 'disabled' : ''} class="pixel-btn px-2 py-1 text-[11px] font-bold flex items-center gap-1 ${cnt === 0 ? 'opacity-40' : ''}" style="border-color:${r.color};color:${r.color};" title="${cnt > 0 ? `賣出 ${cnt} 件${r.label}裝獲得 ${goldSum}G` : `背包沒有${r.label}裝`}">
+          <span>賣${r.label}</span>
+          <span class="font-pixel text-[10px] bg-[#14110f] px-1 rounded">${cnt}</span>
+        </button>`;
+      }).join('');
+      qBar.innerHTML = `<span class="text-[#9e8c72] font-bold shrink-0">💰 快速賣出各階級：</span>${buttons}`;
+    }
 
     document.getElementById('bagCount').textContent = state.bag.length;
     const invGrid = document.getElementById('inventoryGrid');
@@ -4968,24 +5508,52 @@
       invGrid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[#9e8c72]">背包空空的～快去地下城打怪掉寶或到酒館抽寶箱吧！</div>`;
       return;
     }
-    invGrid.innerHTML = state.bag.map(item => `
+
+    // Sort bag display: upgrades first, then highest power score!
+    const sortedBag = [...state.bag].sort((a, b) => {
+      const da = getItemPowerScore(a) - getItemPowerScore(state.equipped[a.slot]);
+      const db = getItemPowerScore(b) - getItemPowerScore(state.equipped[b.slot]);
+      if ((da > 0) !== (db > 0)) return db > 0 ? 1 : -1;
+      return getItemPowerScore(b) - getItemPowerScore(a);
+    });
+
+    invGrid.innerHTML = sortedBag.map(item => {
+      const score = getItemPowerScore(item);
+      const curScore = getItemPowerScore(state.equipped[item.slot]);
+      const delta = score - curScore;
+      const deltaBadge = delta > 0
+        ? `<span class="font-pixel text-[10px] px-1 rounded bg-[#163622] text-[#7ce8a0]">▲+${delta}</span>`
+        : (delta < 0 ? `<span class="font-pixel text-[10px] px-1 rounded bg-[#361919] text-[#ff9c8a]">▼${delta}</span>` : `<span class="font-pixel text-[10px] text-[#9e8c72]">=</span>`);
+      const pm = getItemPerkMeta(item);
+      const shardVal = SHARD_VALUES[item.rarity] || 2;
+      const up = item.upgrade || 0;
+      return `
       <div class="pixel-panel-dark p-2.5 border rarity-${item.rarity} flex flex-col justify-between gap-2">
         <div class="flex items-start gap-2.5">
           <div class="w-9 h-9 rounded bg-[#14110f] border border-current flex items-center justify-center shrink-0">${getItemPixelSVG(item.slot, item.rarity)}</div>
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[10px] px-1 rounded badge-${item.rarity}">${RARITIES[item.rarity].label}</span>
-              <span class="text-xs font-bold truncate" style="color:${RARITIES[item.rarity].color}">${item.name}</span>
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[10px] px-1 rounded badge-${item.rarity} shrink-0">${RARITIES[item.rarity].label}</span>
+                <span class="text-xs font-bold truncate" style="color:${RARITIES[item.rarity].color}">${item.name}${up > 0 ? ` +${up}` : ''}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">${deltaBadge}</div>
             </div>
             <div class="text-[11px] text-[#cbb894] mt-0.5">${formatItemStats(item)}</div>
+            ${pm ? `<div class="text-[10px] text-[#98f2b6] mt-0.5">${pm.icon} ${pm.name}：${pm.text}</div>` : ''}
           </div>
         </div>
-        <div class="flex items-center justify-end gap-1.5">
-          <button onclick="equipItemById('${item.id}')" class="pixel-btn pixel-btn-emerald px-2.5 py-1 text-[11px] font-bold">裝備</button>
-          <button onclick="sellItemById('${item.id}')" class="pixel-btn px-2 py-1 text-[11px]">賣 ${item.sell}G</button>
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="font-pixel text-[10px] text-[#9e8c72]">戰力 ${score}</span>
+          <div class="flex items-center gap-1">
+            <button onclick="equipItemById('${item.id}')" class="pixel-btn ${delta > 0 ? 'pixel-btn-emerald' : ''} px-2 py-1 text-[11px] font-bold">裝備</button>
+            <button onclick="salvageItemById('${item.id}')" class="pixel-btn px-2 py-1 text-[11px] text-[#82c3ff]" title="分解為鍛造碎片用來強化裝備">💎+${shardVal}</button>
+            <button onclick="sellItemById('${item.id}')" class="pixel-btn px-2 py-1 text-[11px]">賣 ${item.sell}G</button>
+          </div>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function buyItem(kind) {
