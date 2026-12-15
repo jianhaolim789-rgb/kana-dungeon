@@ -369,16 +369,20 @@
       background: #110d0b;
     }
 
+    body.layout-mobile #stageColumn {
+      flex-shrink: 0;
+    }
+
     body.layout-mobile canvas#battleCanvas {
       width: 100%;
       height: auto;
-      max-height: 176px;
+      max-height: 168px;
       object-fit: contain;
     }
 
     @media (max-height: 700px) {
       body.layout-mobile canvas#battleCanvas {
-        max-height: 148px;
+        max-height: 132px;
       }
     }
 
@@ -401,14 +405,13 @@
     }
 
     body.layout-mobile #promptCard {
-      padding: 7px 10px;
-      flex-direction: row;
-      gap: 10px;
+      padding: 6px 9px;
+      gap: 4px;
     }
 
     body.layout-mobile #promptKanaDisplay {
-      font-size: 2.1rem;
-      padding: 0;
+      font-size: 2rem;
+      padding: 2px 0;
     }
 
     body.layout-mobile #choiceAnswerArea {
@@ -649,38 +652,42 @@
           </div>
 
           <!-- MAIN RUNE PROMPT BOX -->
-          <div id="activePromptArea" class="space-y-2.5">
-            <div id="promptCard" class="flex items-center justify-between gap-2.5 parchment-card px-3 py-2.5">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="text-center shrink-0">
-                  <div id="promptBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#3d2e1e] text-[#ffd36b] border border-[#8a6b3e] mb-0.5">
-                    平假名符文
-                  </div>
-                  <div id="promptKanaDisplay" class="font-jp text-4xl font-extrabold text-[#fff6e0] tracking-widest leading-none py-0.5 select-none">
-                    あ
-                  </div>
+          <div id="activePromptArea" class="space-y-2">
+            <div id="promptCard" class="parchment-card px-3 py-2.5 flex flex-col gap-1.5">
+              <!-- Top Metadata Row -->
+              <div class="flex items-center justify-between gap-2">
+                <div id="promptBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#3d2e1e] text-[#ffd36b] border border-[#8a6b3e] truncate">
+                  平假名符文
                 </div>
-                <div class="space-y-0.5 min-w-0">
-                  <div id="promptInstruction" class="text-xs text-[#e6d5b8] font-semibold leading-snug">
-                    識破這個五十音符文，發動攻擊！
-                  </div>
-                  <div id="promptSubInfo" class="text-[11px] text-[#b8a382]">
-                    熟練度：<span id="promptMasteryStars" class="text-[#ffd36b]">☆☆☆☆☆</span>
-                  </div>
-                  <!-- Inline Hint Box (revealed on Hint click) -->
-                  <div id="inlineHintBox" class="hidden text-[11px] bg-[#17120e] border border-[#8a6b3e] rounded px-2 py-1 text-[#ffe3a8] space-y-0.5 animate-pop">
-                  </div>
+                <div id="promptMetaRight" class="flex items-center gap-1 shrink-0">
+                  <span id="promptBonusChip" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#4a1d1d] border border-[#b54747] text-[#ffb3b3]">
+                    ⚠️ 弱點
+                  </span>
+                  <span id="promptTypeChip" class="text-[11px] font-pixel px-1.5 py-0.5 rounded bg-[#2a2119] border border-[#57493e] text-[#cbb894]">
+                    あ行
+                  </span>
                 </div>
               </div>
 
-              <!-- Quick visual indicator for Boss word / Weakness -->
-              <div id="promptMetaRight" class="flex flex-col items-end gap-1 shrink-0">
-                <span id="promptTypeChip" class="text-[11px] font-pixel px-1.5 py-0.5 rounded bg-[#2a2119] border border-[#57493e] text-[#cbb894]">
-                  あ行
-                </span>
-                <span id="promptBonusChip" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#4a1d1d] border border-[#b54747] text-[#ffb3b3]">
-                  ⚠️ 弱點
-                </span>
+              <!-- Centered Giant Kana / Boss Word Rune -->
+              <div class="text-center py-0.5">
+                <div id="promptKanaDisplay" class="font-jp text-4xl font-extrabold text-[#fff6e0] tracking-widest leading-tight select-none whitespace-nowrap">
+                  あ
+                </div>
+              </div>
+
+              <!-- Full-Width Instruction & Mastery Row -->
+              <div class="text-center space-y-0.5">
+                <div id="promptInstruction" class="text-xs text-[#e6d5b8] font-semibold leading-snug">
+                  識破這個五十音符文，發動攻擊！
+                </div>
+                <div id="promptSubInfo" class="text-[11px] text-[#b8a382]">
+                  熟練度：<span id="promptMasteryStars" class="text-[#ffd36b]">☆☆☆☆☆</span>
+                </div>
+              </div>
+
+              <!-- Inline Hint Box (revealed on Hint click) -->
+              <div id="inlineHintBox" class="hidden text-[11px] bg-[#17120e] border border-[#8a6b3e] rounded px-2.5 py-1.5 text-[#ffe3a8] space-y-0.5 animate-pop">
               </div>
             </div>
 
@@ -3582,12 +3589,16 @@
 
     if (state.combatMode === 'reverse') {
       // Show Romaji + meaning hint (if word) so user picks the right Kana!
+      const len = currentPrompt.romaji.length;
+      const sz = len >= 8 ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl';
       displayEl.textContent = currentPrompt.romaji;
-      displayEl.className = 'font-pixel text-3xl sm:text-4xl font-extrabold text-[#7ce8a0] tracking-wider leading-none py-1 select-none';
+      displayEl.className = `font-pixel ${sz} font-extrabold text-[#7ce8a0] tracking-wider leading-tight py-0.5 select-none whitespace-nowrap`;
       return;
     }
 
-    displayEl.className = 'font-jp text-4xl sm:text-5xl font-extrabold text-[#fff6e0] tracking-widest leading-none py-1 select-none';
+    const len = currentPrompt.display.length;
+    const sz = len >= 5 ? 'text-3xl sm:text-4xl tracking-normal' : (len >= 3 ? 'text-3xl sm:text-4xl tracking-wider' : 'text-4xl sm:text-5xl tracking-widest');
+    displayEl.className = `font-jp ${sz} font-extrabold text-[#fff6e0] leading-tight py-0.5 select-none whitespace-nowrap`;
     if (currentPrompt.isWord && state.combatMode === 'type' && rawInput) {
       const matched = computeMatchedSyllables(currentPrompt.display, rawInput);
       const chars = [...currentPrompt.display];
@@ -3737,12 +3748,18 @@
     } else {
       typeArea.classList.add('hidden');
       choiceArea.classList.remove('hidden');
-      choiceArea.innerHTML = currentPrompt.choices.map((ch, idx) => `
-        <button onclick="selectChoice(${idx})" class="pixel-btn px-3 py-3 text-center flex flex-col items-center justify-center gap-0.5 group">
+      choiceArea.innerHTML = currentPrompt.choices.map((ch, idx) => {
+        const isRev = state.combatMode === 'reverse';
+        const len = ch.label.length;
+        const txtCls = isRev
+          ? (len >= 4 ? 'font-jp text-lg sm:text-xl' : 'font-jp text-2xl sm:text-3xl')
+          : (len >= 8 ? 'font-pixel text-sm sm:text-base' : (len >= 5 ? 'font-pixel text-base sm:text-lg' : 'font-pixel text-lg sm:text-xl'));
+        return `
+        <button onclick="selectChoice(${idx})" class="pixel-btn px-2 py-2.5 text-center flex flex-col items-center justify-center gap-0.5 group min-w-0">
           <span class="text-[11px] font-pixel text-[#8f7d65] group-hover:text-[#ffd36b]">[${idx + 1}]</span>
-          <span class="${state.combatMode === 'reverse' ? 'font-jp text-2xl sm:text-3xl' : 'font-pixel text-lg sm:text-xl'} font-bold text-[#fff6e0]">${ch.label}</span>
-        </button>
-      `).join('');
+          <span class="${txtCls} font-bold text-[#fff6e0] truncate max-w-full">${ch.label}</span>
+        </button>`;
+      }).join('');
     }
   }
 
