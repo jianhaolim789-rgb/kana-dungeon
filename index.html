@@ -195,19 +195,274 @@
     #stealthOverlay {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
     }
+
+    /* =========================================================================
+     * DUAL LAYOUT SYSTEM: DESKTOP (Split-Screen Zero Scroll) vs MOBILE (Single-Screen App)
+     * ========================================================================= */
+    body.layout-desktop #gameApp {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 14px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    body.layout-desktop #combatWorkspace {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 10px;
+      align-items: start;
+    }
+
+    body.layout-desktop #battleCanvasWrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #110d0b;
+    }
+
+    body.layout-desktop canvas#battleCanvas {
+      width: 100%;
+      height: auto;
+      max-height: 345px;
+      margin: 0 auto;
+    }
+
+    body.layout-desktop #choiceAnswerArea {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    body.layout-desktop #combatLog {
+      max-height: 44px;
+    }
+
+    /* ---------- MOBILE LAYOUT (Phone-Fitted Single-Screen Zero-Scroll) ---------- */
+    body.layout-mobile {
+      background-color: #0e0b0a;
+    }
+
+    body.layout-mobile #gameApp {
+      max-width: 440px;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 6px 7px 58px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow: hidden;
+      position: relative;
+      background: var(--stone-950);
+      border-left: 1px solid #2b231d;
+      border-right: 1px solid #2b231d;
+    }
+
+    body.layout-mobile #mainHeader {
+      padding: 5px 8px;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+
+    body.layout-mobile .desktop-only {
+      display: none !important;
+    }
+
+    body.layout-mobile #mainNav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 54px;
+      z-index: 30;
+      background: #16120f;
+      border-top: 2px solid var(--stone-600);
+      padding: 4px 5px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      overflow: visible;
+    }
+
+    body.layout-mobile #mainNav button {
+      padding: 3px 2px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      font-size: 11px;
+      line-height: 1.1;
+      position: relative;
+    }
+
+    body.layout-mobile #mainNav button .nav-icon {
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    body.layout-mobile #bagBadge {
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      font-size: 9px;
+      padding: 0 3px;
+    }
+
+    body.layout-mobile #tabCombat {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+    }
+
+    body.layout-mobile #tabCreator,
+    body.layout-mobile #tabGrimoire,
+    body.layout-mobile #tabGear,
+    body.layout-mobile #tabTavern {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-bottom: 8px;
+    }
+
+    body.layout-mobile #floorPanel {
+      padding: 4px 6px;
+    }
+
+    body.layout-mobile #floorPanelInner {
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+
+    body.layout-mobile #combatWorkspace {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    body.layout-mobile #combatHud {
+      padding: 4px 7px;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    body.layout-mobile .mobile-hide-sub {
+      display: none !important;
+    }
+
+    body.layout-mobile #hudCenterBox {
+      padding: 2px 5px;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    body.layout-mobile #battleCanvasWrap {
+      display: flex;
+      justify-content: center;
+      background: #110d0b;
+    }
+
+    body.layout-mobile canvas#battleCanvas {
+      width: 100%;
+      height: auto;
+      max-height: 176px;
+      object-fit: contain;
+    }
+
+    @media (max-height: 700px) {
+      body.layout-mobile canvas#battleCanvas {
+        max-height: 148px;
+      }
+    }
+
+    body.layout-mobile #actionPanel {
+      padding: 7px 8px;
+      gap: 6px;
+    }
+
+    body.layout-mobile #modeUtilRow {
+      flex-wrap: nowrap;
+      gap: 3px;
+      padding-bottom: 5px;
+      overflow-x: auto;
+    }
+
+    body.layout-mobile #modeUtilRow button {
+      padding: 3px 5px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    body.layout-mobile #promptCard {
+      padding: 7px 10px;
+      flex-direction: row;
+      gap: 10px;
+    }
+
+    body.layout-mobile #promptKanaDisplay {
+      font-size: 2.1rem;
+      padding: 0;
+    }
+
+    body.layout-mobile #choiceAnswerArea {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    body.layout-mobile #choiceAnswerArea button {
+      padding: 8px 6px;
+    }
+
+    body.layout-mobile #combatLogWrap {
+      padding: 4px 8px;
+    }
+
+    body.layout-mobile #combatLog {
+      max-height: 20px;
+      overflow: hidden;
+      font-size: 11px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    body.layout-mobile #tabCreator .grid {
+      grid-template-columns: 1fr;
+    }
+
+    body.layout-mobile #tabCreator .md\:sticky {
+      position: static;
+    }
+
+    body.layout-mobile #creatorPreviewCanvas {
+      width: 128px !important;
+      height: 144px !important;
+    }
+
+    body.layout-mobile #tabGear .grid,
+    body.layout-mobile #tabTavern .grid {
+      grid-template-columns: 1fr;
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-700 selection:text-amber-50">
+<body class="layout-desktop antialiased selection:bg-amber-700 selection:text-amber-50">
 
   <!-- ==================== MAIN GAME SHELL ==================== -->
-  <div id="gameApp" class="max-w-5xl mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 space-y-3">
+  <div id="gameApp">
 
     <!-- TOP HEADER BAR -->
-    <header class="pixel-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded bg-[#14110f] border border-[#6b553b] flex items-center justify-center shrink-0">
+    <header id="mainHeader" class="pixel-panel px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded bg-[#14110f] border border-[#6b553b] flex items-center justify-center shrink-0">
           <!-- Pixel D20 SVG -->
-          <svg viewBox="0 0 16 16" class="w-6 h-6" style="image-rendering:pixelated">
+          <svg viewBox="0 0 16 16" class="w-5 h-5" style="image-rendering:pixelated">
             <polygon points="8,1 14,5 14,11 8,15 2,11 2,5" fill="#9c2c2c" stroke="#f0c266" stroke-width="1"/>
             <polyline points="8,1 8,15" stroke="#d46363" stroke-width="0.6"/>
             <polyline points="2,5 14,5 8,11 2,5" fill="none" stroke="#f0c266" stroke-width="0.7"/>
@@ -215,205 +470,228 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-[#ffd36b] tracking-wide truncate leading-tight">
-            五十音地下城：真言龍窟
-          </h1>
-          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-[#cbb894]">
-            <span id="hdrHeroClass" class="font-semibold text-[#f1e3c6]">Lv.1 秘銀戰士</span>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-bold text-[#ffd36b] tracking-wide truncate leading-tight">
+              五十音地下城<span class="desktop-only">：真言龍窟</span>
+            </h1>
+            <span class="desktop-only text-xs text-[#cbb894]">|</span>
+            <span id="hdrHeroClass" class="desktop-only text-xs font-semibold text-[#f1e3c6] truncate">旅人 · Lv.1 秘銀戰士</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-[#cbb894] leading-tight">
             <span>💰 <strong id="hdrGold" class="text-[#ffd36b] font-pixel">50</strong>G</span>
-            <span>⭐ 精通 <strong id="hdrMastered" class="text-[#67d98c] font-pixel">0</strong>/<span id="hdrTotalKana" class="font-pixel">117</span></span>
+            <span>⭐ <strong id="hdrMastered" class="text-[#67d98c] font-pixel">0</strong>/<span id="hdrTotalKana" class="font-pixel">117</span></span>
           </div>
         </div>
       </div>
 
-      <!-- Office-safe Quick Toggles -->
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button id="btnVoiceToggle" onclick="toggleVoice()" class="pixel-btn px-2 py-1 text-xs flex items-center gap-1" title="切換日語真人語音發音 (預設靜音，戴耳機時開啟)">
-          <span id="voiceIcon">🔇</span><span class="hidden sm:inline">日語發音</span>
+      <!-- View Switcher + Office-safe Quick Toggles -->
+      <div class="flex items-center gap-1 shrink-0">
+        <!-- Desktop / Mobile Version Switcher -->
+        <div class="flex items-center bg-[#14110f] border border-[#4a3e34] rounded p-0.5" title="切換電腦寬屏版或手機直屏版">
+          <button id="viewBtnDesktop" onclick="setViewMode('desktop')" class="px-1.5 py-0.5 rounded text-[11px] font-bold transition cursor-pointer">
+            🖥️<span class="desktop-only ml-0.5">電腦</span>
+          </button>
+          <button id="viewBtnMobile" onclick="setViewMode('mobile')" class="px-1.5 py-0.5 rounded text-[11px] font-bold transition cursor-pointer">
+            📱<span class="desktop-only ml-0.5">手機</span>
+          </button>
+        </div>
+        <button id="btnVoiceToggle" onclick="toggleVoice()" class="pixel-btn px-2 py-1 text-xs flex items-center gap-1" title="切換日語真人語音發音 (預設靜音)">
+          <span id="voiceIcon">🔇</span><span class="desktop-only">語音</span>
         </button>
-        <button id="btnSfxToggle" onclick="toggleSfx()" class="pixel-btn px-2 py-1 text-xs flex items-center gap-1" title="切換 8-bit 復古遊戲音效 (預設靜音)">
-          <span id="sfxIcon">🔕</span><span class="hidden sm:inline">音效</span>
+        <button id="btnSfxToggle" onclick="toggleSfx()" class="pixel-btn px-2 py-1 text-xs flex items-center gap-1" title="切換 8-bit 遊戲音效 (預設靜音)">
+          <span id="sfxIcon">🔕</span><span class="desktop-only">音效</span>
         </button>
-        <button id="btnBossKey" onclick="toggleStealth(true)" class="pixel-btn px-2.5 py-1 text-xs flex items-center gap-1 border-[#6e7d8c] text-[#dbe8f5]" title="按 ESC 鍵一秒偽裝成上班 KPI 報表">
-          <span>💼</span><span>老闆鍵</span><kbd class="font-pixel text-[11px] bg-[#14110f] px-1 rounded border border-[#4a423a] hidden sm:inline">ESC</kbd>
+        <button id="btnBossKey" onclick="toggleStealth(true)" class="pixel-btn px-2 py-1 text-xs flex items-center gap-1 border-[#6e7d8c] text-[#dbe8f5]" title="按 ESC 鍵一秒偽裝成上班 KPI 報表">
+          <span>💼</span><span class="desktop-only">老闆鍵</span><kbd class="desktop-only font-pixel text-[10px] bg-[#14110f] px-1 rounded border border-[#4a423a]">ESC</kbd>
         </button>
       </div>
     </header>
 
-    <!-- NAVIGATION TABS -->
-    <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="主選單">
-      <button id="tabBtnCombat" onclick="switchTab('combat')" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
-        <span>⚔️</span><span>地下城戰鬥</span>
+    <!-- NAVIGATION TABS (Top bar on Desktop, Fixed Bottom App Bar on Mobile) -->
+    <nav id="mainNav" class="flex items-center gap-1.5 overflow-x-auto shrink-0" aria-label="主選單">
+      <button id="tabBtnCombat" onclick="switchTab('combat')" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+        <span class="nav-icon">⚔️</span><span>戰鬥</span>
       </button>
-      <button id="tabBtnCreator" onclick="switchTab('creator')" class="pixel-btn px-3 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
-        <span>🎨</span><span>捏角色</span>
+      <button id="tabBtnCreator" onclick="switchTab('creator')" class="pixel-btn px-3 py-1.5 text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+        <span class="nav-icon">🎨</span><span>捏角色</span>
       </button>
-      <button id="tabBtnGrimoire" onclick="switchTab('grimoire')" class="pixel-btn px-3 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
-        <span>📖</span><span>五十音魔導書</span>
+      <button id="tabBtnGrimoire" onclick="switchTab('grimoire')" class="pixel-btn px-3 py-1.5 text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+        <span class="nav-icon">📖</span><span>50音書</span>
       </button>
-      <button id="tabBtnGear" onclick="switchTab('gear')" class="pixel-btn px-3 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
-        <span>🎒</span><span>裝備背包</span>
-        <span id="bagBadge" class="hidden font-pixel text-[11px] px-1.5 py-0.2 bg-[#e06b34] text-white rounded-sm">NEW</span>
+      <button id="tabBtnGear" onclick="switchTab('gear')" class="pixel-btn px-3 py-1.5 text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+        <span class="nav-icon">🎒</span><span>背包</span>
+        <span id="bagBadge" class="hidden font-pixel text-[10px] px-1 bg-[#e06b34] text-white rounded-sm">NEW</span>
       </button>
-      <button id="tabBtnTavern" onclick="switchTab('tavern')" class="pixel-btn px-3 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
-        <span>🍺</span><span>冒險酒館</span>
+      <button id="tabBtnTavern" onclick="switchTab('tavern')" class="pixel-btn px-3 py-1.5 text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+        <span class="nav-icon">🍺</span><span>酒館</span>
       </button>
     </nav>
 
-    <!-- ==================== TAB 1: COMBAT ARENA ==================== -->
-    <main id="tabCombat" class="space-y-3">
+    <!-- ==================== TAB 1: COMBAT ARENA (ZERO-SCROLL DESKTOP SPLIT / MOBILE FIT) ==================== -->
+    <main id="tabCombat" class="space-y-2">
 
       <!-- FLOOR SELECTOR & QUICK STUDY -->
-      <section class="pixel-panel p-2.5 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1 min-w-0" id="floorBar"></div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="btnWeaknessHunt" onclick="startWeaknessHunt()" class="pixel-btn px-2.5 py-1 text-xs flex items-center gap-1 border-[#a85050] text-[#ffb3b3]" title="專門召喚你常錯的弱點假名魔物">
-              <span>🎯 弱點特訓</span>
+      <section id="floorPanel" class="pixel-panel px-2.5 py-1.5 shrink-0">
+        <div id="floorPanelInner" class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1 overflow-x-auto flex-1 min-w-0" id="floorBar"></div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btnWeaknessHunt" onclick="startWeaknessHunt()" class="pixel-btn px-2 py-1 text-xs flex items-center gap-1 border-[#a85050] text-[#ffb3b3]" title="專門召喚你常錯的弱點假名魔物">
+              <span>🎯</span><span class="desktop-only">弱點特訓</span>
               <span id="weaknessCountBadge" class="font-pixel bg-[#4f1919] px-1 rounded text-[11px]">0</span>
             </button>
-            <button id="btnQuickStudy" onclick="openFloorStudyModal()" class="pixel-btn px-2.5 py-1 text-xs flex items-center gap-1 border-[#8a6b3e] text-[#ffe19c]">
-              <span>📜 預習本層</span>
+            <button id="btnQuickStudy" onclick="openFloorStudyModal()" class="pixel-btn px-2 py-1 text-xs flex items-center gap-1 border-[#8a6b3e] text-[#ffe19c]" title="30秒預習本層假名與漢字字源">
+              <span>📜</span><span>預習</span>
             </button>
           </div>
         </div>
       </section>
 
-      <!-- BATTLE CANVAS + HUD -->
-      <section class="pixel-panel overflow-hidden">
-        <!-- Top Combat HUD -->
-        <div class="bg-[#16120f] border-b border-[#3d332b] px-3 py-2 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center text-xs">
-          <!-- Hero Stats -->
-          <div class="space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-[#f1e3c6]" id="hudHeroName">勇者 (Lv.1)</span>
-              <span class="font-pixel text-[#7ce8a0]" id="hudHeroHpText">100 / 100 HP</span>
+      <!-- TWO-COLUMN WORKSPACE ON DESKTOP / SINGLE-SCREEN STACK ON MOBILE -->
+      <div id="combatWorkspace">
+
+        <!-- LEFT / TOP: STAGE COLUMN (HUD + PIXEL BATTLE CANVAS + LOG) -->
+        <section id="stageColumn" class="pixel-panel overflow-hidden flex flex-col">
+          <!-- Top Combat HUD -->
+          <div id="combatHud" class="bg-[#16120f] border-b border-[#3d332b] px-2.5 py-1.5 grid grid-cols-3 gap-2 items-center text-xs">
+            <!-- Hero Stats -->
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-[#f1e3c6] truncate text-[11px] sm:text-xs" id="hudHeroName">勇者 Lv.1</span>
+                <span class="font-pixel text-[#7ce8a0] text-[11px] shrink-0" id="hudHeroHpText">100/100</span>
+              </div>
+              <div class="bar-track">
+                <div id="hudHeroHpBar" class="bar-fill bg-[#47a86b]" style="width:100%"></div>
+              </div>
+              <div class="mobile-hide-sub flex items-center justify-between text-[11px] text-[#b09d7f]">
+                <span id="hudHeroStats" class="truncate">ATK 12 · DEF 4 · 掉寶 28%</span>
+                <span id="hudXpText" class="font-pixel shrink-0">XP 0/40</span>
+              </div>
             </div>
-            <div class="bar-track">
-              <div id="hudHeroHpBar" class="bar-fill bg-[#47a86b]" style="width:100%"></div>
+
+            <!-- Center Wave / Floor / D20 Status -->
+            <div id="hudCenterBox" class="flex flex-col items-center justify-center gap-0.5 bg-[#1e1814] border border-[#3d332b] rounded px-2 py-0.5">
+              <div class="flex items-center gap-1.5">
+                <span id="hudFloorLabel" class="font-bold text-[#ffd36b] text-[11px] truncate">B1F 地窖</span>
+                <span id="hudWaveLabel" class="font-pixel text-[10px] px-1 rounded bg-[#2e251e] text-[#f1e3c6] border border-[#57493e]">W1/5</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[10px]">
+                <span id="hudCombo" class="text-[#e0ab48] font-pixel">🔥x0</span>
+                <span class="mobile-hide-sub text-[#57493e]">|</span>
+                <span id="hudDiceReadout" class="mobile-hide-sub font-pixel text-[#f1e3c6]">🎲 d20: --</span>
+              </div>
             </div>
-            <div class="flex items-center justify-between text-[11px] text-[#b09d7f]">
-              <span id="hudHeroStats">ATK 12 · DEF 4 · 掉寶 +0%</span>
-              <span id="hudXpText" class="font-pixel">XP 0/40</span>
+
+            <!-- Monster Stats -->
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-[#ff9c8a] truncate text-[11px] sm:text-xs" id="hudMonsterName">洞穴史萊姆</span>
+                <span class="font-pixel text-[#ff8773] text-[11px] shrink-0" id="hudMonsterHpText">36/36</span>
+              </div>
+              <div class="bar-track">
+                <div id="hudMonsterHpBar" class="bar-fill bg-[#c93b3b]" style="width:100%"></div>
+              </div>
+              <div class="mobile-hide-sub flex items-center justify-between text-[11px] text-[#b09d7f]">
+                <span id="hudMonsterTag" class="truncate">普通魔物</span>
+                <span id="hudMonsterAtk" class="font-pixel shrink-0">ATK 10</span>
+              </div>
             </div>
           </div>
 
-          <!-- Center Wave / Floor / D20 Status -->
-          <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-1 bg-[#1e1814] border border-[#3d332b] rounded px-2.5 py-1">
-            <div class="flex items-center gap-2">
-              <span id="hudFloorLabel" class="font-bold text-[#ffd36b] text-xs">B1F 哥布林地窖</span>
-              <span id="hudWaveLabel" class="font-pixel text-[11px] px-1.5 py-0.5 rounded bg-[#2e251e] text-[#f1e3c6] border border-[#57493e]">WAVE 1/5</span>
+          <!-- PIXEL ART CANVAS (480x240 High-Detail Pixel Dungeon) -->
+          <div id="battleCanvasWrap" class="relative bg-[#110d0b]">
+            <canvas id="battleCanvas" width="480" height="240"></canvas>
+            <!-- Subtle overlay D20 visual badge on roll -->
+            <div id="diceToast" class="hidden absolute top-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded bg-[#14110f]/90 border-2 border-[#e0ab48] text-xs font-pixel font-bold text-[#ffd36b] shadow-lg pointer-events-none whitespace-nowrap">
+              🎲 d20 = 20 (NAT 20 暴擊!)
             </div>
-            <div class="flex items-center gap-2 text-[11px]">
-              <span id="hudCombo" class="text-[#e0ab48] font-pixel">🔥 連擊 x0</span>
-              <span class="text-[#57493e]">|</span>
-              <span id="hudDiceReadout" class="font-pixel text-[#f1e3c6]">🎲 d20: --</span>
-            </div>
+            <button onclick="switchTab('creator')" class="desktop-only absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-[#14110f]/80 hover:bg-[#2a2119] border border-[#6e5a44] hover:border-[#ffd36b] text-[11px] text-[#e6d5b8] transition cursor-pointer" title="自訂角色外觀與裝備造型">
+              🎨 捏角色
+            </button>
           </div>
 
-          <!-- Monster Stats -->
-          <div class="space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-[#ff9c8a] truncate" id="hudMonsterName">洞穴史萊姆</span>
-              <span class="font-pixel text-[#ff8773]" id="hudMonsterHpText">36 / 36 HP</span>
-            </div>
-            <div class="bar-track">
-              <div id="hudMonsterHpBar" class="bar-fill bg-[#c93b3b]" style="width:100%"></div>
-            </div>
-            <div class="flex items-center justify-between text-[11px] text-[#b09d7f]">
-              <span id="hudMonsterTag">普通魔物 · 單字元詠唱</span>
-              <span id="hudMonsterAtk" class="font-pixel">ATK 10</span>
+          <!-- COMPACT COMBAT LOG -->
+          <div id="combatLogWrap" class="bg-[#15110e] border-t border-[#3d332b] px-2.5 py-1.5">
+            <div id="combatLog" class="space-y-0.5 text-xs font-pixel text-[#cbb894] overflow-y-auto">
+              <div>▶ 歡迎踏入五十音地下城！按 [1-4] 或輸入羅馬拼音即可攻擊魔物。</div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- PIXEL ART CANVAS (480x240 High-Detail Pixel Dungeon) -->
-        <div class="relative bg-[#110d0b]">
-          <canvas id="battleCanvas" width="480" height="240"></canvas>
-          <!-- Subtle overlay D20 visual badge on roll -->
-          <div id="diceToast" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded bg-[#14110f]/90 border-2 border-[#e0ab48] text-xs font-pixel font-bold text-[#ffd36b] shadow-lg pointer-events-none">
-            🎲 d20 = 20 (NAT 20 暴擊!)
-          </div>
-          <button onclick="switchTab('creator')" class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-[#14110f]/80 hover:bg-[#2a2119] border border-[#6e5a44] hover:border-[#ffd36b] text-[11px] text-[#e6d5b8] transition cursor-pointer" title="自訂角色外觀與裝備造型">
-            🎨 捏角色
-          </button>
-        </div>
-
-        <!-- SPELLCASTING / KANA CHALLENGE PANEL -->
-        <div class="p-3 sm:p-4 bg-[#1c1714] border-t-2 border-[#3d332b] space-y-3">
+        <!-- RIGHT / BOTTOM: SPELLCASTING & ANSWER ACTION PANEL -->
+        <section id="actionPanel" class="pixel-panel p-3 bg-[#1c1714] flex flex-col gap-2.5">
 
           <!-- Mode switcher + Utility row -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#2f2721]">
-            <div class="flex items-center gap-1 flex-wrap" role="group" aria-label="答題模式">
-              <button id="modeBtnChoice" onclick="setCombatMode('choice')" class="pixel-btn px-2.5 py-1 text-xs font-bold">
-                📜 見習選擇 (1-4)
+          <div id="modeUtilRow" class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[#2f2721]">
+            <div class="flex items-center gap-1" role="group" aria-label="答題模式">
+              <button id="modeBtnChoice" onclick="setCombatMode('choice')" class="pixel-btn px-2 py-1 text-xs font-bold">
+                📜 選擇
               </button>
-              <button id="modeBtnType" onclick="setCombatMode('type')" class="pixel-btn px-2.5 py-1 text-xs font-bold" title="用鍵盤直接輸入羅馬拼音，最像在打字工作，且掉寶率與金幣 +40%！">
-                ⌨️ 真言詠唱 <span class="text-[#67d98c] text-[11px]">+40%寶</span>
+              <button id="modeBtnType" onclick="setCombatMode('type')" class="pixel-btn px-2 py-1 text-xs font-bold" title="直接鍵盤打羅馬拼音，掉寶與金幣 +40%！">
+                ⌨️ 詠唱<span class="text-[#67d98c] text-[10px] ml-0.5">+40%</span>
               </button>
-              <button id="modeBtnReverse" onclick="setCombatMode('reverse')" class="pixel-btn px-2.5 py-1 text-xs font-bold" title="聽發音看拼音，從長得很像的假名中選出正確字形！">
-                👁️ 辨形試煉
+              <button id="modeBtnReverse" onclick="setCombatMode('reverse')" class="pixel-btn px-2 py-1 text-xs font-bold" title="聽音看拼音，分辨長得像的假名！">
+                👁️ 辨形
               </button>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button id="btnSpeakPrompt" onclick="speakCurrentPrompt()" class="pixel-btn px-2.5 py-1 text-xs flex items-center gap-1" title="朗讀目前的日文假名 (快捷鍵 R)">
-                <span>🗣️ 發音</span><kbd class="font-pixel text-[10px] opacity-70 hidden sm:inline">R</kbd>
+            <div class="flex items-center gap-1">
+              <button id="btnSpeakPrompt" onclick="speakCurrentPrompt()" class="pixel-btn px-2 py-1 text-xs flex items-center gap-0.5" title="朗讀日文發音 (快捷鍵 R)">
+                <span>🗣️</span><span class="desktop-only">發音</span>
               </button>
-              <button id="btnUseHint" onclick="useHint()" class="pixel-btn px-2.5 py-1 text-xs flex items-center gap-1 border-[#8a6b3e] text-[#ffe19c]" title="查看漢字字源與圖像口訣提示 (快捷鍵 H)">
-                <span>💡 口訣</span>
-                <span id="hintScrollCount" class="font-pixel text-[11px] bg-[#3b2c17] px-1 rounded">免費</span>
+              <button id="btnUseHint" onclick="useHint()" class="pixel-btn px-2 py-1 text-xs flex items-center gap-0.5 border-[#8a6b3e] text-[#ffe19c]" title="查看漢字字源與口訣 (快捷鍵 H)">
+                <span>💡</span>
+                <span id="hintScrollCount" class="font-pixel text-[10px] bg-[#3b2c17] px-1 rounded">免費</span>
               </button>
-              <button id="btnDrinkPotion" onclick="usePotion()" class="pixel-btn px-2.5 py-1 text-xs flex items-center gap-1 border-[#3e8f58] text-[#8ef0ad]" title="喝紅藥水恢復 60% HP (快捷鍵 P)">
-                <span>🧪 藥水</span>
-                <span id="potionCountBadge" class="font-pixel text-[11px] bg-[#173d24] px-1 rounded">3</span>
+              <button id="btnDrinkPotion" onclick="usePotion()" class="pixel-btn px-2 py-1 text-xs flex items-center gap-0.5 border-[#3e8f58] text-[#8ef0ad]" title="喝紅藥水回血 (快捷鍵 P)">
+                <span>🧪</span>
+                <span id="potionCountBadge" class="font-pixel text-[10px] bg-[#173d24] px-1 rounded">3</span>
               </button>
             </div>
           </div>
 
           <!-- MAIN RUNE PROMPT BOX -->
-          <div id="activePromptArea" class="space-y-3">
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 parchment-card px-4 py-3">
-              <div class="flex items-center gap-3.5 min-w-0">
+          <div id="activePromptArea" class="space-y-2.5">
+            <div id="promptCard" class="flex items-center justify-between gap-2.5 parchment-card px-3 py-2.5">
+              <div class="flex items-center gap-3 min-w-0">
                 <div class="text-center shrink-0">
-                  <div id="promptBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#3d2e1e] text-[#ffd36b] border border-[#8a6b3e] mb-1">
-                    魔物咒文 · 平假名
+                  <div id="promptBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#3d2e1e] text-[#ffd36b] border border-[#8a6b3e] mb-0.5">
+                    平假名符文
                   </div>
-                  <div id="promptKanaDisplay" class="font-jp text-4xl sm:text-5xl font-extrabold text-[#fff6e0] tracking-widest leading-none py-1 select-none">
+                  <div id="promptKanaDisplay" class="font-jp text-4xl font-extrabold text-[#fff6e0] tracking-widest leading-none py-0.5 select-none">
                     あ
                   </div>
                 </div>
-                <div class="space-y-1 min-w-0">
-                  <div id="promptInstruction" class="text-xs sm:text-sm text-[#e6d5b8] font-semibold">
+                <div class="space-y-0.5 min-w-0">
+                  <div id="promptInstruction" class="text-xs text-[#e6d5b8] font-semibold leading-snug">
                     識破這個五十音符文，發動攻擊！
                   </div>
-                  <div id="promptSubInfo" class="text-xs text-[#b8a382]">
+                  <div id="promptSubInfo" class="text-[11px] text-[#b8a382]">
                     熟練度：<span id="promptMasteryStars" class="text-[#ffd36b]">☆☆☆☆☆</span>
                   </div>
                   <!-- Inline Hint Box (revealed on Hint click) -->
-                  <div id="inlineHintBox" class="hidden text-xs bg-[#17120e] border border-[#8a6b3e] rounded px-2.5 py-1.5 text-[#ffe3a8] space-y-0.5 animate-pop">
+                  <div id="inlineHintBox" class="hidden text-[11px] bg-[#17120e] border border-[#8a6b3e] rounded px-2 py-1 text-[#ffe3a8] space-y-0.5 animate-pop">
                   </div>
                 </div>
               </div>
 
               <!-- Quick visual indicator for Boss word / Weakness -->
-              <div id="promptMetaRight" class="flex sm:flex-col items-center sm:items-end gap-1.5 shrink-0">
-                <span id="promptTypeChip" class="text-xs font-pixel px-2 py-0.5 rounded bg-[#2a2119] border border-[#57493e] text-[#cbb894]">
+              <div id="promptMetaRight" class="flex flex-col items-end gap-1 shrink-0">
+                <span id="promptTypeChip" class="text-[11px] font-pixel px-1.5 py-0.5 rounded bg-[#2a2119] border border-[#57493e] text-[#cbb894]">
                   あ行
                 </span>
-                <span id="promptBonusChip" class="hidden text-[11px] font-bold px-2 py-0.5 rounded bg-[#4a1d1d] border border-[#b54747] text-[#ffb3b3]">
-                  ⚠️ 弱點符文
+                <span id="promptBonusChip" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#4a1d1d] border border-[#b54747] text-[#ffb3b3]">
+                  ⚠️ 弱點
                 </span>
               </div>
             </div>
 
-            <!-- ANSWER AREA: MULTIPLE CHOICE (4 buttons) -->
-            <div id="choiceAnswerArea" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- ANSWER AREA: MULTIPLE CHOICE (2x2 Thumb/Keyboard Friendly Grid) -->
+            <div id="choiceAnswerArea" class="grid grid-cols-2 gap-2">
               <!-- Populated dynamically -->
             </div>
 
             <!-- ANSWER AREA: TYPING MODE (Romaji Spellcasting) -->
-            <div id="typeAnswerArea" class="hidden space-y-2">
-              <div class="flex items-center gap-2">
+            <div id="typeAnswerArea" class="hidden space-y-1.5">
+              <div class="flex items-center gap-1.5">
                 <div class="relative flex-1">
                   <input
                     id="romajiInput"
@@ -422,18 +700,18 @@
                     autocorrect="off"
                     autocapitalize="off"
                     spellcheck="false"
-                    placeholder="輸入羅馬拼音詠唱 (例: a, ka, shi, neko)..."
-                    class="w-full px-3.5 py-2.5 bg-[#120f0d] border-2 border-[#7a6040] focus:border-[#ffd36b] focus:outline-none rounded text-base sm:text-lg font-pixel text-[#fff7e0] placeholder-[#6b5d4d]"
+                    placeholder="輸入羅馬拼音 (例: a, ka, neko)..."
+                    class="w-full px-3 py-2 bg-[#120f0d] border-2 border-[#7a6040] focus:border-[#ffd36b] focus:outline-none rounded text-base font-pixel text-[#fff7e0] placeholder-[#6b5d4d]"
                   />
-                  <span id="typeLivePreview" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-pixel text-[#8f7d65]">ENTER 施法</span>
+                  <span id="typeLivePreview" class="desktop-only absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-pixel text-[#8f7d65]">ENTER</span>
                 </div>
-                <button onclick="submitTypedAnswer()" class="pixel-btn pixel-btn-gold px-4 py-2.5 text-sm font-bold shrink-0">
+                <button onclick="submitTypedAnswer()" class="pixel-btn pixel-btn-gold px-3.5 py-2 text-xs sm:text-sm font-bold shrink-0">
                   ⚡ 施法
                 </button>
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#9e8c72]">
-                <span>提示：支援通用拼音 (<code class="text-[#ffd36b]">shi/si</code>, <code class="text-[#ffd36b]">chi/ti</code>, <code class="text-[#ffd36b]">tsu/tu</code>, <code class="text-[#ffd36b]">fu/hu</code>)。上班打字看起來就像在寫文件！</span>
-                <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[#9e8c72]">
+                <span class="truncate">通用拼音 <code class="text-[#ffd36b]">shi/si</code> <code class="text-[#ffd36b]">chi/ti</code> <code class="text-[#ffd36b]">tsu/tu</code></span>
+                <label class="flex items-center gap-1 cursor-pointer select-none shrink-0">
                   <input id="autoCastToggle" type="checkbox" checked class="accent-amber-500" />
                   <span>拼對自動出招</span>
                 </label>
@@ -442,71 +720,63 @@
           </div>
 
           <!-- CORRECTION / SAGE'S NOTE CARD (Shown when player misses an answer so they actually LEARN!) -->
-          <div id="correctionCard" class="hidden parchment-card border-[#c95343] p-3.5 space-y-2.5 animate-pop">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#5c1e1e] text-[#ffc4bd] border border-[#b84b4b]">⚔️ 施法反噬！賢者立即筆記</span>
-                <span id="corrYourAnswer" class="text-xs text-[#cbb894]"></span>
+          <div id="correctionCard" class="hidden parchment-card border-[#c95343] p-2.5 space-y-2 animate-pop">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#5c1e1e] text-[#ffc4bd] border border-[#b84b4b] shrink-0">⚔️ 賢者筆記</span>
+                <span id="corrYourAnswer" class="text-[11px] text-[#cbb894] truncate"></span>
               </div>
-              <button onclick="speakCorrection()" class="pixel-btn px-2.5 py-1 text-xs">🗣️ 再聽一次發音</button>
+              <button onclick="speakCorrection()" class="pixel-btn px-2 py-0.5 text-[11px] shrink-0">🗣️ 發音</button>
             </div>
 
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 bg-[#17120e] border border-[#4a3a2d] rounded p-3">
-              <div class="flex items-baseline gap-2.5 shrink-0">
-                <span id="corrKana" class="font-jp text-4xl font-extrabold text-[#ffd36b]">ぬ</span>
-                <span class="text-xl text-[#8f7d65]">=</span>
-                <span id="corrRomaji" class="font-pixel text-2xl font-bold text-[#7ce8a0]">nu</span>
+            <div class="flex items-start gap-3 bg-[#17120e] border border-[#4a3a2d] rounded p-2.5">
+              <div class="flex flex-col items-center shrink-0">
+                <span id="corrKana" class="font-jp text-3xl font-extrabold text-[#ffd36b] leading-none">ぬ</span>
+                <span id="corrRomaji" class="font-pixel text-base font-bold text-[#7ce8a0] mt-0.5">nu</span>
               </div>
-              <div class="space-y-1 text-xs sm:text-sm flex-1">
+              <div class="space-y-0.5 text-xs flex-1 min-w-0">
                 <div id="corrMeaning" class="hidden font-bold text-[#ffd36b]"></div>
                 <div id="corrOrigin" class="text-[#e6d5b8]"></div>
                 <div id="corrTip" class="text-[#ffdfa0] font-medium"></div>
-                <div id="corrDiff" class="text-[#ffb5a8] text-xs"></div>
+                <div id="corrDiff" class="text-[#ffb5a8] text-[11px]"></div>
               </div>
             </div>
 
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs text-[#b09d7f]">已自動將此假名加入「🎯 弱點特訓」，稍後會再次考你直到精通！</span>
-              <button id="btnContinueAfterMiss" onclick="continueAfterCorrection()" class="pixel-btn pixel-btn-gold px-4 py-1.5 text-xs sm:text-sm font-bold">
-                記住了！繼續戰鬥 [Space]
+              <span class="text-[11px] text-[#b09d7f] truncate">已收入 🎯 弱點特訓</span>
+              <button id="btnContinueAfterMiss" onclick="continueAfterCorrection()" class="pixel-btn pixel-btn-gold px-3 py-1 text-xs font-bold shrink-0">
+                記住了！繼續 [Space]
               </button>
             </div>
           </div>
 
           <!-- LOOT DROP BANNER (Shown when monster drops gear!) -->
-          <div id="lootDropBanner" class="hidden pixel-panel border-[#e0ab48] bg-[#241c13] p-3 animate-pop">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div id="lootDropIcon" class="w-11 h-11 rounded bg-[#14110f] border-2 border-[#e0ab48] flex items-center justify-center shrink-0"></div>
+          <div id="lootDropBanner" class="hidden pixel-panel border-[#e0ab48] bg-[#241c13] p-2.5 animate-pop">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div id="lootDropIcon" class="w-9 h-9 rounded bg-[#14110f] border-2 border-[#e0ab48] flex items-center justify-center shrink-0"></div>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-xs font-bold text-[#ffd36b]">✨ 寶箱掉落！</span>
-                    <span id="lootDropRarity" class="text-[11px] font-bold px-1.5 py-0.5 rounded">稀有</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-bold text-[#ffd36b]">✨ 掉落</span>
+                    <span id="lootDropRarity" class="text-[10px] font-bold px-1 rounded">稀有</span>
                   </div>
-                  <div id="lootDropName" class="text-sm font-bold truncate">秘銀長劍 +1</div>
-                  <div id="lootDropStats" class="text-xs text-[#cbb894]"></div>
+                  <div id="lootDropName" class="text-xs font-bold truncate">秘銀長劍 +1</div>
+                  <div id="lootDropStats" class="text-[11px] text-[#cbb894] truncate"></div>
                 </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button id="btnQuickEquip" onclick="quickEquipLastDrop()" class="pixel-btn pixel-btn-emerald px-3 py-1.5 text-xs font-bold">
-                  ⚔️ 立即裝備
+              <div class="flex items-center gap-1 shrink-0">
+                <button id="btnQuickEquip" onclick="quickEquipLastDrop()" class="pixel-btn pixel-btn-emerald px-2.5 py-1 text-[11px] font-bold">
+                  裝備
                 </button>
-                <button onclick="dismissLootBanner()" class="pixel-btn px-2.5 py-1.5 text-xs">
-                  收進背包
+                <button onclick="dismissLootBanner()" class="pixel-btn px-2 py-1 text-[11px]">
+                  收下
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- COMPACT COMBAT LOG -->
-          <div class="pixel-panel-dark px-3 py-2">
-            <div id="combatLog" class="space-y-1 text-xs font-pixel text-[#cbb894] max-h-20 overflow-y-auto">
-              <div>▶ 歡迎踏入五十音地下城！按下 [1-4] 或輸入羅馬拼音即可施法攻擊魔物。</div>
-            </div>
-          </div>
-
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
 
     <!-- ==================== TAB 1.5: CHARACTER CREATOR (捏角色工坊) ==================== -->
@@ -3374,21 +3644,22 @@
     document.getElementById('bagBadge').classList.toggle('hidden', !state.hasNewBagItem);
     document.getElementById('weaknessCountBadge').textContent = getWeakKanaList().length;
 
-    // HUD
-    document.getElementById('hudHeroName').textContent = `${displayName} (${cls.name} Lv.${state.level})`;
-    document.getElementById('hudHeroHpText').textContent = `${state.hp} / ${totals.maxHp} HP`;
+    // HUD (adapts cleanly for Desktop vs Mobile compact bar)
+    const isMob = currentViewMode === 'mobile';
+    document.getElementById('hudHeroName').textContent = isMob ? `${displayName} Lv.${state.level}` : `${displayName} (${cls.name} Lv.${state.level})`;
+    document.getElementById('hudHeroHpText').textContent = isMob ? `${state.hp}/${totals.maxHp}` : `${state.hp} / ${totals.maxHp} HP`;
     document.getElementById('hudHeroHpBar').style.width = `${Math.max(0, Math.min(100, (state.hp / totals.maxHp) * 100))}%`;
     document.getElementById('hudHeroStats').textContent = `ATK ${totals.atk} · DEF ${totals.def} · 掉寶 ${totals.drop}%`;
     document.getElementById('hudXpText').textContent = `XP ${state.xp}/${getXpNeeded(state.level)}`;
 
     const floor = FLOORS.find(f => f.id === state.floorId) || FLOORS[0];
-    document.getElementById('hudFloorLabel').textContent = state.weaknessMode ? '🎯 弱點特訓房' : `${floor.code} ${floor.name}`;
-    document.getElementById('hudWaveLabel').textContent = state.weaknessMode ? '特訓' : (state.wave >= 5 ? '👑 BOSS' : `WAVE ${state.wave}/5`);
-    document.getElementById('hudCombo').textContent = `🔥 連擊 x${state.combo}`;
+    document.getElementById('hudFloorLabel').textContent = state.weaknessMode ? (isMob ? '🎯 特訓' : '🎯 弱點特訓房') : (isMob ? floor.code : `${floor.code} ${floor.name}`);
+    document.getElementById('hudWaveLabel').textContent = state.weaknessMode ? '特訓' : (state.wave >= 5 ? '👑BOSS' : (isMob ? `W${state.wave}/5` : `WAVE ${state.wave}/5`));
+    document.getElementById('hudCombo').textContent = isMob ? `🔥x${state.combo}` : `🔥 連擊 x${state.combo}`;
 
     if (currentMonster) {
       document.getElementById('hudMonsterName').textContent = currentMonster.name;
-      document.getElementById('hudMonsterHpText').textContent = `${currentMonster.hp} / ${currentMonster.maxHp} HP`;
+      document.getElementById('hudMonsterHpText').textContent = isMob ? `${currentMonster.hp}/${currentMonster.maxHp}` : `${currentMonster.hp} / ${currentMonster.maxHp} HP`;
       document.getElementById('hudMonsterHpBar').style.width = `${Math.max(0, Math.min(100, (currentMonster.hp / currentMonster.maxHp) * 100))}%`;
       document.getElementById('hudMonsterTag').textContent = currentMonster.isBoss ? '👑 首領戰 · 真日文單字試煉' : (state.weaknessMode ? '弱點淨化魔物' : '地城魔物 · 50音符文');
       document.getElementById('hudMonsterAtk').textContent = `ATK ${currentMonster.atk}`;
@@ -4042,9 +4313,53 @@
   });
 
   /* =========================================================================
+   * 16.5 VIEW MODE SWITCHER (Desktop Split-Screen vs Mobile Single-Screen)
+   * ========================================================================= */
+  const VIEW_MODE_KEY = 'kana_dungeon_view_mode';
+  let currentViewMode = 'desktop';
+
+  function setViewMode(mode, persist = true) {
+    currentViewMode = mode === 'mobile' ? 'mobile' : 'desktop';
+    document.body.classList.toggle('layout-desktop', currentViewMode === 'desktop');
+    document.body.classList.toggle('layout-mobile', currentViewMode === 'mobile');
+
+    const btnD = document.getElementById('viewBtnDesktop');
+    const btnM = document.getElementById('viewBtnMobile');
+    if (btnD && btnM) {
+      btnD.className = currentViewMode === 'desktop'
+        ? 'px-1.5 py-0.5 rounded text-[11px] font-bold transition cursor-pointer bg-[#b87e28] text-[#fff8e7]'
+        : 'px-1.5 py-0.5 rounded text-[11px] font-bold transition cursor-pointer text-[#9e8c72] hover:text-[#f1e3c6]';
+      btnM.className = currentViewMode === 'mobile'
+        ? 'px-1.5 py-0.5 rounded text-[11px] font-bold transition cursor-pointer bg-[#b87e28] text-[#fff8e7]'
+        : 'px-1.5 py-0.5 rounded text-[11px] font-bold transition cursor-pointer text-[#9e8c72] hover:text-[#f1e3c6]';
+    }
+    if (persist) {
+      try { localStorage.setItem(VIEW_MODE_KEY, currentViewMode); } catch (_) {}
+    }
+    if (currentMonster) renderHeaderAndHud();
+  }
+
+  function initViewMode() {
+    const params = new URLSearchParams(window.location.search);
+    const qView = params.get('view');
+    if (qView === 'desktop' || qView === 'mobile') {
+      setViewMode(qView, false);
+      return;
+    }
+    let saved = null;
+    try { saved = localStorage.getItem(VIEW_MODE_KEY); } catch (_) {}
+    if (saved === 'desktop' || saved === 'mobile') {
+      setViewMode(saved, false);
+      return;
+    }
+    setViewMode(window.innerWidth < 860 ? 'mobile' : 'desktop', false);
+  }
+
+  /* =========================================================================
    * 17. BOOTSTRAP GAME
    * ========================================================================= */
   (function initGame() {
+    initViewMode();
     // Warm up speechSynthesis voice list if available
     if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
     spawnMonster();
