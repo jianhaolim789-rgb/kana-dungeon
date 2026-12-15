@@ -487,8 +487,11 @@
         </div>
       </div>
 
-      <!-- View Switcher + Office-safe Quick Toggles -->
+      <!-- Account + View Switcher + Office-safe Quick Toggles -->
       <div class="flex items-center gap-1 shrink-0">
+        <button id="btnAccountModal" onclick="openAccountModal('login')" class="pixel-btn px-2 py-1 text-xs flex items-center gap-1 border-[#8a6b3e] text-[#ffe19c]" title="冒險者帳號登入、切換與引繼碼備份">
+          <span>👤</span><span id="hdrAccountLabel" class="desktop-only max-w-[78px] truncate">登入帳號</span>
+        </button>
         <!-- Desktop / Mobile Version Switcher -->
         <div class="flex items-center bg-[#14110f] border border-[#4a3e34] rounded p-0.5" title="切換電腦寬屏版或手機直屏版">
           <button id="viewBtnDesktop" onclick="setViewMode('desktop')" class="px-1.5 py-0.5 rounded text-[11px] font-bold transition cursor-pointer">
@@ -1064,8 +1067,8 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#3d332b]">
-            <span class="text-xs text-[#9e8c72]">進度會自動儲存在瀏覽器本機。</span>
-            <button onclick="resetProgress()" class="pixel-btn pixel-btn-crimson px-3 py-1 text-xs">🗑️ 重置存檔</button>
+            <button onclick="openAccountModal('sync')" class="pixel-btn pixel-btn-gold px-3 py-1 text-xs font-bold">🔑 帳號登入／引繼碼備份</button>
+            <button onclick="resetProgress()" class="pixel-btn pixel-btn-crimson px-3 py-1 text-xs">🗑️ 重置目前帳號</button>
           </div>
         </div>
       </div>
@@ -1086,6 +1089,125 @@
       <div id="studyModalBody" class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       <div class="px-4 py-2.5 bg-[#17120e] border-t border-[#4a3a2d] flex justify-end">
         <button onclick="closeFloorStudyModal()" class="pixel-btn pixel-btn-gold px-4 py-1.5 text-xs sm:text-sm font-bold">⚔️ 準備好了，開打！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADVENTURER GUILD ACCOUNT LOGIN & SYNC MODAL ==================== -->
+  <div id="accountModal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-2.5 sm:p-4">
+    <div class="pixel-panel max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden animate-pop">
+      <!-- Modal Header -->
+      <div class="px-4 py-3 bg-[#17120e] border-b border-[#4a3a2d] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-lg">🏰</span>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold text-[#ffd36b] truncate">冒險者公會：帳號登入與存檔同步</h3>
+            <p id="accModalSubtitle" class="text-[11px] text-[#b8a382] truncate">登入專屬帳號、跨裝置引繼，再也不怕更新重來！</p>
+          </div>
+        </div>
+        <button id="btnCloseAccountModal" onclick="closeAccountModal()" class="pixel-btn px-2.5 py-1 text-xs font-bold shrink-0">✕ 關閉</button>
+      </div>
+
+      <!-- 3 Inner Tabs -->
+      <div class="px-3 pt-2.5 bg-[#1a1512] border-b border-[#362c24] flex items-center gap-1.5 overflow-x-auto">
+        <button id="accTabBtnLogin" onclick="switchAccountTab('login')" class="pixel-btn pixel-btn-gold px-2.5 py-1.5 text-xs font-bold whitespace-nowrap mb-2">
+          🔑 帳號登入／切換
+        </button>
+        <button id="accTabBtnSync" onclick="switchAccountTab('sync')" class="pixel-btn px-2.5 py-1.5 text-xs font-bold whitespace-nowrap mb-2">
+          📜 引繼碼／同步網址
+        </button>
+        <button id="accTabBtnFile" onclick="switchAccountTab('file')" class="pixel-btn px-2.5 py-1.5 text-xs font-bold whitespace-nowrap mb-2">
+          💾 檔案備份
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-3.5 sm:p-4 overflow-y-auto space-y-3 bg-[#1d1815]">
+        <!-- Status Banner -->
+        <div id="accStatusBanner" class="hidden text-xs font-bold px-3 py-2 rounded border"></div>
+
+        <!-- TAB A: LOGIN / REGISTER / ACCOUNT LIST -->
+        <div id="accPanelLogin" class="space-y-3">
+          <!-- Login / Create Form -->
+          <div class="parchment-card p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#ffd36b]">⚔️ 登入或註冊新冒險者帳號</span>
+              <span id="accCurrentChip" class="text-[11px] font-pixel px-2 py-0.5 rounded bg-[#2a2119] border border-[#57493e] text-[#7ce8a0]">目前：未登入</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label for="accUsernameInput" class="block text-[11px] text-[#cbb894] mb-1">帳號名稱 (例：allen、小明)</label>
+                <input id="accUsernameInput" type="text" maxlength="16" placeholder="輸入你的帳號名稱..." class="w-full px-2.5 py-1.5 bg-[#120f0d] border-2 border-[#57493e] focus:border-[#ffd36b] focus:outline-none rounded text-sm text-[#fff6e0]" />
+              </div>
+              <div>
+                <label for="accPinInput" class="block text-[11px] text-[#cbb894] mb-1">密碼／PIN（選填，防同事誤開）</label>
+                <input id="accPinInput" type="password" maxlength="16" placeholder="可留空或設 4 位數字" class="w-full px-2.5 py-1.5 bg-[#120f0d] border-2 border-[#57493e] focus:border-[#ffd36b] focus:outline-none rounded text-sm text-[#fff6e0]" />
+              </div>
+            </div>
+            <label class="flex items-center gap-1.5 text-[11px] text-[#cbb894] cursor-pointer select-none">
+              <input id="accInheritCurrent" type="checkbox" checked class="accent-amber-500" />
+              <span>若是新帳號，自動繼承目前畫面上的等級、裝備與 50 音進度（不重來！）</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="handleAccountLoginOrRegister()" class="pixel-btn pixel-btn-gold px-4 py-1.5 text-xs font-bold flex-1">
+                ✨ 登入／建立帳號
+              </button>
+              <button onclick="switchAccountTab('sync')" class="pixel-btn px-3 py-1.5 text-xs border-[#8a6b3e] text-[#ffe19c]">
+                📥 用引繼碼還原
+              </button>
+            </div>
+          </div>
+
+          <!-- Saved Accounts on This Device -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-[#cbb894]">📋 本機已紀錄的冒險者帳號</div>
+            <div id="accSavedList" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- TAB B: SAVE CODE & PERSONAL SYNC URL -->
+        <div id="accPanelSync" class="hidden space-y-3">
+          <div class="parchment-card p-3 space-y-2">
+            <div class="text-xs font-bold text-[#ffd36b]">📤 備份我的進度（換手機／清快取／更新永不遺失！）</div>
+            <p class="text-[11px] text-[#cbb894] leading-relaxed">
+              把下方的<strong>「專屬同步網址」</strong>存成書籤或貼到 LINE Keep，以後在任何電腦或手機點開就能一秒載入你的角色、裝備與全部五十音熟練度！
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="copyPersonalSyncUrl()" class="pixel-btn pixel-btn-gold px-3 py-2 text-xs font-bold">
+                🔗 複製專屬同步網址
+              </button>
+              <button onclick="copySaveCode()" class="pixel-btn pixel-btn-emerald px-3 py-2 text-xs font-bold">
+                📋 複製冒險者引繼碼
+              </button>
+            </div>
+            <textarea id="accExportCodeBox" readonly rows="2" class="w-full p-2 bg-[#120f0d] border border-[#4a3e34] rounded text-[11px] font-pixel text-[#b8a382] resize-none focus:outline-none" placeholder="產生引繼碼中..."></textarea>
+          </div>
+
+          <div class="parchment-card p-3 space-y-2 border-[#4c8fd6]">
+            <div class="text-xs font-bold text-[#82c3ff]">📥 輸入引繼碼還原帳號</div>
+            <textarea id="accImportCodeInput" rows="2" placeholder="在這裡貼上 KD2-... 或 KD1-... 引繼碼，或整串同步網址..." class="w-full p-2 bg-[#120f0d] border-2 border-[#4a5c70] focus:border-[#82c3ff] focus:outline-none rounded text-xs font-pixel text-[#fff6e0] resize-none"></textarea>
+            <button onclick="importFromSaveCode()" class="w-full pixel-btn pixel-btn-gold py-2 text-xs font-bold">
+              🔓 立即還原此引繼碼進度
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB C: JSON FILE EXPORT / IMPORT -->
+        <div id="accPanelFile" class="hidden space-y-3">
+          <div class="parchment-card p-3 space-y-2.5">
+            <div class="text-xs font-bold text-[#ffd36b]">💾 實體存檔檔（.json）備份與還原</div>
+            <p class="text-[11px] text-[#cbb894]">適合存在電腦桌面或雲端硬碟當永久備份。</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="downloadSaveJson()" class="pixel-btn pixel-btn-gold px-3 py-2 text-xs font-bold">
+                ⬇️ 下載存檔檔 (.json)
+              </button>
+              <label class="pixel-btn pixel-btn-emerald px-3 py-2 text-xs font-bold text-center cursor-pointer block">
+                ⬆️ 選擇檔案匯入還原
+                <input id="accJsonFileInput" type="file" accept=".json,application/json" onchange="handleImportJsonFile(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -2576,9 +2698,11 @@
   }
 
   /* =========================================================================
-   * 6. GAME STATE & PERSISTENCE
+   * 6. MULTI-ACCOUNT SYSTEM, PERSISTENCE & SAVE-CODE SYNC (防更新遺失)
    * ========================================================================= */
   const SAVE_KEY = 'kana_dungeon_dnd_v1';
+  const ACCOUNTS_KEY = 'kana_dungeon_accounts_v2';
+  const ACTIVE_ACC_KEY = 'kana_dungeon_active_acc_v2';
 
   function createDefaultState() {
     return {
@@ -2613,27 +2737,467 @@
     };
   }
 
-  let state = loadState();
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return createDefaultState();
-      const parsed = JSON.parse(raw);
-      return Object.assign(createDefaultState(), parsed, {
-        avatar: Object.assign(getDefaultAvatar(), parsed.avatar || {}),
-        settings: Object.assign({ voice:false, sfx:false }, parsed.settings || {}),
-        equipped: Object.assign(createDefaultState().equipped, parsed.equipped || {})
-      });
-    } catch (_) {
-      return createDefaultState();
-    }
+  function normalizeState(parsed) {
+    if (!parsed || typeof parsed !== 'object') return createDefaultState();
+    return Object.assign(createDefaultState(), parsed, {
+      avatar: Object.assign(getDefaultAvatar(), parsed.avatar || {}),
+      settings: Object.assign({ voice:false, sfx:false }, parsed.settings || {}),
+      equipped: Object.assign(createDefaultState().equipped, parsed.equipped || {}),
+      bag: Array.isArray(parsed.bag) ? parsed.bag.slice(0, 30) : [],
+      kanaStats: (parsed.kanaStats && typeof parsed.kanaStats === 'object') ? parsed.kanaStats : {}
+    });
   }
+
+  function simplePinHash(pin) {
+    if (!pin) return '';
+    let h = 2166136261;
+    for (let i = 0; i < pin.length; i++) {
+      h ^= pin.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'p_' + (h >>> 0).toString(36);
+  }
+
+  function loadAccountsRegistry() {
+    try {
+      const raw = localStorage.getItem(ACCOUNTS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveAccountsRegistry(reg) {
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(reg)); } catch (_) {}
+  }
+
+  let accountsRegistry = loadAccountsRegistry();
+  let currentAccountId = null;
+
+  function bootAccountsAndState() {
+    // 1. Check active account
+    let activeId = null;
+    try { activeId = localStorage.getItem(ACTIVE_ACC_KEY); } catch (_) {}
+
+    // 2. Seamless migration from legacy single save (never lose old progress!)
+    if (Object.keys(accountsRegistry).length === 0) {
+      try {
+        const legacyRaw = localStorage.getItem(SAVE_KEY);
+        if (legacyRaw) {
+          const legacyParsed = normalizeState(JSON.parse(legacyRaw));
+          const accName = (legacyParsed.heroName || '旅人').trim() || '旅人';
+          const accId = accName.toLowerCase();
+          accountsRegistry[accId] = {
+            id: accId,
+            name: accName,
+            pinHash: '',
+            updatedAt: Date.now(),
+            data: legacyParsed
+          };
+          saveAccountsRegistry(accountsRegistry);
+          activeId = accId;
+          localStorage.setItem(ACTIVE_ACC_KEY, accId);
+        }
+      } catch (_) {}
+    }
+
+    if (activeId && accountsRegistry[activeId]) {
+      currentAccountId = activeId;
+      return normalizeState(accountsRegistry[activeId].data);
+    }
+    // Fallback to first existing account if any
+    const firstKey = Object.keys(accountsRegistry)[0];
+    if (firstKey) {
+      currentAccountId = firstKey;
+      try { localStorage.setItem(ACTIVE_ACC_KEY, firstKey); } catch (_) {}
+      return normalizeState(accountsRegistry[firstKey].data);
+    }
+    return createDefaultState();
+  }
+
+  let state = bootAccountsAndState();
 
   function saveState() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      if (currentAccountId && accountsRegistry[currentAccountId]) {
+        accountsRegistry[currentAccountId].data = state;
+        accountsRegistry[currentAccountId].updatedAt = Date.now();
+        saveAccountsRegistry(accountsRegistry);
+      }
     } catch (_) {}
+  }
+
+  // --- Compact Save-Code Encoder/Decoder (KD2 deflate-raw + KD1 fallback) ---
+  function bytesToBase64Url(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBytes(str) {
+    let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function encodeSaveCode(accName, stObj) {
+    // Strip empty kanaStats to keep code super short
+    const compactKana = {};
+    Object.entries(stObj.kanaStats || {}).forEach(([k, v]) => {
+      if (v && (v.stars > 0 || v.right > 0 || v.wrong > 0 || v.cursed)) {
+        compactKana[k] = [v.stars, v.right, v.wrong, v.cursed ? 1 : 0];
+      }
+    });
+    const payload = {
+      v: 2,
+      u: accName || stObj.heroName || '旅人',
+      s: Object.assign({}, stObj, { kanaStats: compactKana })
+    };
+    const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
+    if (typeof CompressionStream !== 'undefined') {
+      try {
+        const cs = new CompressionStream('deflate-raw');
+        const writer = cs.writable.getWriter();
+        writer.write(jsonBytes);
+        writer.close();
+        const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        return 'KD2-' + bytesToBase64Url(compressed);
+      } catch (_) {}
+    }
+    return 'KD1-' + bytesToBase64Url(jsonBytes);
+  }
+
+  async function decodeSaveCode(rawInput) {
+    let cleaned = (rawInput || '').trim();
+    // Allow pasting the full sync URL too!
+    const hashIdx = cleaned.indexOf('#save=');
+    if (hashIdx !== -1) cleaned = cleaned.slice(hashIdx + 6).trim();
+    cleaned = cleaned.replace(/\s+/g, '');
+
+    let jsonText = '';
+    if (cleaned.startsWith('KD2-')) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('此瀏覽器不支援解壓縮 KD2 引繼碼，請使用檔案備份或新版瀏覽器。');
+      }
+      const bytes = base64UrlToBytes(cleaned.slice(4));
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(bytes);
+      writer.close();
+      const plain = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      jsonText = new TextDecoder().decode(plain);
+    } else if (cleaned.startsWith('KD1-')) {
+      const bytes = base64UrlToBytes(cleaned.slice(4));
+      jsonText = new TextDecoder().decode(bytes);
+    } else {
+      throw new Error('引繼碼格式不正確（應為 KD2-... 或 KD1-... 開頭）。');
+    }
+
+    const payload = JSON.parse(jsonText);
+    if (!payload || !payload.s) throw new Error('存檔內容損毀或格式無效。');
+    const st = payload.s;
+    // Restore compact array kanaStats back to objects
+    const restoredKana = {};
+    Object.entries(st.kanaStats || {}).forEach(([k, v]) => {
+      if (Array.isArray(v)) {
+        restoredKana[k] = { stars: v[0] || 0, right: v[1] || 0, wrong: v[2] || 0, cursed: !!v[3] };
+      } else if (v && typeof v === 'object') {
+        restoredKana[k] = v;
+      }
+    });
+    st.kanaStats = restoredKana;
+    return { accountName: (payload.u || st.heroName || '旅人').trim().slice(0, 16), state: normalizeState(st) };
+  }
+
+  // --- Account Modal UI Controller ---
+  let accountModalTab = 'login';
+  let cachedExportCode = '';
+
+  function showAccountBanner(msg, ok = true) {
+    const el = document.getElementById('accStatusBanner');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = ok
+      ? 'text-xs font-bold px-3 py-2 rounded bg-[#18291d] border border-[#47a86b] text-[#98f2b6]'
+      : 'text-xs font-bold px-3 py-2 rounded bg-[#361717] border border-[#b84b4b] text-[#ffb3b3]';
+    el.classList.remove('hidden');
+  }
+
+  function hideAccountBanner() {
+    const el = document.getElementById('accStatusBanner');
+    if (el) el.classList.add('hidden');
+  }
+
+  function openAccountModal(tab = 'login', welcomeNotice = '') {
+    hideAccountBanner();
+    document.getElementById('accountModal').classList.remove('hidden');
+    switchAccountTab(tab);
+    if (welcomeNotice) showAccountBanner(welcomeNotice, true);
+  }
+
+  function closeAccountModal() {
+    document.getElementById('accountModal').classList.add('hidden');
+  }
+
+  function switchAccountTab(tab) {
+    accountModalTab = tab;
+    ['login', 'sync', 'file'].forEach(t => {
+      const cap = t[0].toUpperCase() + t.slice(1);
+      document.getElementById('accPanel' + cap).classList.toggle('hidden', t !== tab);
+      document.getElementById('accTabBtn' + cap).classList.toggle('pixel-btn-gold', t === tab);
+    });
+    if (tab === 'login') renderSavedAccountsList();
+    if (tab === 'sync') refreshExportSaveCode();
+  }
+
+  function renderSavedAccountsList() {
+    const activeAcc = currentAccountId && accountsRegistry[currentAccountId];
+    const chip = document.getElementById('accCurrentChip');
+    if (chip) chip.textContent = activeAcc ? `目前：${activeAcc.name}` : '目前：訪客模式';
+
+    const listEl = document.getElementById('accSavedList');
+    if (!listEl) return;
+    const entries = Object.values(accountsRegistry).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    if (entries.length === 0) {
+      listEl.innerHTML = `<div class="pixel-panel-dark p-3 text-center text-xs text-[#9e8c72]">尚未建立任何帳號，請在上方輸入名稱建立你的第一個冒險者帳號！</div>`;
+      return;
+    }
+    listEl.innerHTML = entries.map(acc => {
+      const isCurrent = acc.id === currentAccountId;
+      const d = acc.data || {};
+      const mastered = Object.values(d.kanaStats || {}).filter(v => (v.stars || 0) >= 4).length;
+      const clsName = (CLASSES[d.heroClass] || CLASSES.fighter).name;
+      const safeId = acc.id.replace(/'/g, "\\'");
+      return `<div class="pixel-panel-dark px-3 py-2 flex items-center justify-between gap-2 border ${isCurrent ? 'border-[#ffd36b]' : 'border-[#3d332b]'}">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-bold text-[#fff6e0] truncate">${acc.name}</span>
+            ${acc.pinHash ? '<span class="text-[10px] text-[#cbb894]" title="已設密碼保護">🔒</span>' : ''}
+            ${isCurrent ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-[#3b2c17] border border-[#e0ab48] text-[#ffd36b]">使用中</span>' : ''}
+          </div>
+          <div class="text-[11px] text-[#b8a382] font-pixel">Lv.${d.level || 1} ${clsName} · 💰${d.gold || 0}G · ⭐精通 ${mastered}字</div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          ${isCurrent ? '' : `<button onclick="quickSwitchAccount('${safeId}')" class="pixel-btn pixel-btn-emerald px-2.5 py-1 text-[11px] font-bold">切換</button>`}
+          <button onclick="deleteAccount('${safeId}')" class="pixel-btn px-2 py-1 text-[11px] text-[#ff9c8a]" title="刪除此本機帳號">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function applyLoadedAccount(accId) {
+    currentAccountId = accId;
+    try { localStorage.setItem(ACTIVE_ACC_KEY, accId); } catch (_) {}
+    state = normalizeState(accountsRegistry[accId].data);
+    saveState();
+    spawnMonster();
+    renderHeaderAndHud();
+    if (activeTab === 'creator') renderCreatorUI();
+    if (activeTab === 'grimoire') renderGrimoire();
+    if (activeTab === 'gear') renderGearTab();
+    if (activeTab === 'tavern') renderTavernTab();
+    renderSavedAccountsList();
+  }
+
+  function handleAccountLoginOrRegister() {
+    const rawName = (document.getElementById('accUsernameInput').value || '').trim();
+    const rawPin = (document.getElementById('accPinInput').value || '').trim();
+    if (!rawName) return showAccountBanner('請先輸入帳號名稱！', false);
+
+    const accId = rawName.toLowerCase();
+    const existing = accountsRegistry[accId];
+    if (existing) {
+      if (existing.pinHash && existing.pinHash !== simplePinHash(rawPin)) {
+        return showAccountBanner('🔒 密碼／PIN 不正確，請再試一次！', false);
+      }
+      applyLoadedAccount(accId);
+      document.getElementById('accPinInput').value = '';
+      SFX.loot();
+      showAccountBanner(`🎉 歡迎回來，${existing.name}！已載入你的 Lv.${state.level} 進度。`, true);
+      addCombatLog(`🏰 帳號【${existing.name}】登入成功！`);
+      return;
+    }
+
+    // Create new account!
+    const inherit = document.getElementById('accInheritCurrent').checked;
+    const newData = inherit ? normalizeState(JSON.parse(JSON.stringify(state))) : createDefaultState();
+    if (!newData.heroName || newData.heroName === '旅人') newData.heroName = rawName.slice(0, 12);
+    accountsRegistry[accId] = {
+      id: accId,
+      name: rawName.slice(0, 16),
+      pinHash: simplePinHash(rawPin),
+      updatedAt: Date.now(),
+      data: newData
+    };
+    saveAccountsRegistry(accountsRegistry);
+    applyLoadedAccount(accId);
+    document.getElementById('accUsernameInput').value = '';
+    document.getElementById('accPinInput').value = '';
+    SFX.loot();
+    showAccountBanner(`✨ 已建立並登入冒險者帳號「${rawName}」！（建議順手到「引繼碼」備份同步網址）`, true);
+    addCombatLog(`🏰 新冒險者帳號【${rawName}】已註冊登入！`);
+  }
+
+  function quickSwitchAccount(accId) {
+    const acc = accountsRegistry[accId];
+    if (!acc) return;
+    if (acc.pinHash) {
+      const entered = prompt(`請輸入帳號「${acc.name}」的密碼／PIN：`);
+      if (entered === null) return;
+      if (simplePinHash(entered.trim()) !== acc.pinHash) {
+        return showAccountBanner('🔒 密碼／PIN 不正確！', false);
+      }
+    }
+    applyLoadedAccount(accId);
+    SFX.loot();
+    showAccountBanner(`⚔️ 已切換至帳號「${acc.name}」（Lv.${state.level}）！`, true);
+  }
+
+  function deleteAccount(accId) {
+    const acc = accountsRegistry[accId];
+    if (!acc) return;
+    if (!confirm(`確定要從本機刪除帳號「${acc.name}」的存檔嗎？（建議先備份引繼碼！）`)) return;
+    delete accountsRegistry[accId];
+    saveAccountsRegistry(accountsRegistry);
+    if (currentAccountId === accId) {
+      const nextKey = Object.keys(accountsRegistry)[0] || null;
+      if (nextKey) {
+        applyLoadedAccount(nextKey);
+      } else {
+        currentAccountId = null;
+        try { localStorage.removeItem(ACTIVE_ACC_KEY); } catch (_) {}
+        state = createDefaultState();
+        saveState();
+        spawnMonster();
+        renderHeaderAndHud();
+      }
+    }
+    renderSavedAccountsList();
+    showAccountBanner(`🗑️ 已刪除本機帳號「${acc.name}」。`, true);
+  }
+
+  async function refreshExportSaveCode() {
+    const box = document.getElementById('accExportCodeBox');
+    if (box) box.value = '正在產生壓縮引繼碼...';
+    const accName = (currentAccountId && accountsRegistry[currentAccountId]) ? accountsRegistry[currentAccountId].name : (state.heroName || '旅人');
+    cachedExportCode = await encodeSaveCode(accName, state);
+    if (box) box.value = cachedExportCode;
+  }
+
+  async function copySaveCode() {
+    if (!cachedExportCode) await refreshExportSaveCode();
+    try {
+      await navigator.clipboard.writeText(cachedExportCode);
+      SFX.heal();
+      showAccountBanner('✅ 已複製「冒險者引繼碼」！貼到 LINE Keep 或備忘錄保存即可隨時還原。', true);
+    } catch (_) {
+      const box = document.getElementById('accExportCodeBox');
+      if (box) { box.select(); document.execCommand('copy'); }
+      showAccountBanner('✅ 引繼碼已選取複製！', true);
+    }
+  }
+
+  async function copyPersonalSyncUrl() {
+    if (!cachedExportCode) await refreshExportSaveCode();
+    const base = window.location.origin && window.location.origin !== 'null'
+      ? (window.location.origin + window.location.pathname)
+      : 'https://jianhaolim789-rgb.github.io/kana-dungeon/';
+    const syncUrl = `${base}#save=${cachedExportCode}`;
+    try {
+      await navigator.clipboard.writeText(syncUrl);
+      SFX.loot();
+      showAccountBanner('🔗 已複製「專屬同步網址」！存成書籤或傳給自己，手機／電腦點開就能秒還原進度！', true);
+    } catch (_) {
+      const box = document.getElementById('accExportCodeBox');
+      if (box) { box.value = syncUrl; box.select(); document.execCommand('copy'); }
+      showAccountBanner('🔗 專屬同步網址已顯示在下方框內並複製！', true);
+    }
+  }
+
+  async function importFromSaveCode(optionalRaw) {
+    const raw = optionalRaw !== undefined ? optionalRaw : (document.getElementById('accImportCodeInput').value || '');
+    if (!raw.trim()) return showAccountBanner('請先貼上引繼碼或專屬同步網址！', false);
+    try {
+      const { accountName, state: restored } = await decodeSaveCode(raw);
+      const accId = accountName.toLowerCase();
+      accountsRegistry[accId] = {
+        id: accId,
+        name: accountName,
+        pinHash: (accountsRegistry[accId] && accountsRegistry[accId].pinHash) || '',
+        updatedAt: Date.now(),
+        data: restored
+      };
+      saveAccountsRegistry(accountsRegistry);
+      applyLoadedAccount(accId);
+      const inp = document.getElementById('accImportCodeInput');
+      if (inp) inp.value = '';
+      SFX.loot();
+      showAccountBanner(`🎉 還原成功！已載入帳號「${accountName}」（Lv.${state.level}、💰${state.gold}G）！`, true);
+      addCombatLog(`🔓 已透過引繼碼還原帳號【${accountName}】的完整冒險進度！`);
+      return true;
+    } catch (err) {
+      showAccountBanner('❌ 還原失敗：' + (err.message || '引繼碼無效'), false);
+      return false;
+    }
+  }
+
+  function downloadSaveJson() {
+    const accName = (currentAccountId && accountsRegistry[currentAccountId]) ? accountsRegistry[currentAccountId].name : (state.heroName || '旅人');
+    const payload = { version: 2, accountName: accName, exportedAt: new Date().toISOString(), state };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `kana-dungeon-${accName}-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    SFX.heal();
+    showAccountBanner('💾 存檔檔 (.json) 已開始下載！', true);
+  }
+
+  function handleImportJsonFile(evt) {
+    const file = evt.target.files && evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        const stObj = parsed.state || parsed;
+        if (!stObj || typeof stObj !== 'object' || !stObj.avatar) throw new Error('非有效的五十音地下城存檔檔');
+        const accName = (parsed.accountName || stObj.heroName || '旅人').trim().slice(0, 16);
+        const accId = accName.toLowerCase();
+        accountsRegistry[accId] = {
+          id: accId,
+          name: accName,
+          pinHash: (accountsRegistry[accId] && accountsRegistry[accId].pinHash) || '',
+          updatedAt: Date.now(),
+          data: normalizeState(stObj)
+        };
+        saveAccountsRegistry(accountsRegistry);
+        applyLoadedAccount(accId);
+        SFX.loot();
+        showAccountBanner(`🎉 匯入成功！已還原帳號「${accName}」（Lv.${state.level}）！`, true);
+      } catch (err) {
+        showAccountBanner('❌ 檔案匯入失敗：' + (err.message || '格式錯誤'), false);
+      }
+      evt.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  async function checkUrlHashRestore() {
+    if (window.location.hash && window.location.hash.startsWith('#save=')) {
+      const code = window.location.hash.slice(6);
+      const ok = await importFromSaveCode(code);
+      if (ok) {
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+      }
+    }
   }
 
   function getKanaStat(k) {
@@ -3647,6 +4211,12 @@
     document.getElementById('hdrMastered').textContent = masteredCount;
     document.getElementById('hdrTotalKana').textContent = KANA_DB.length;
 
+    const accLabelEl = document.getElementById('hdrAccountLabel');
+    if (accLabelEl) {
+      const activeAcc = currentAccountId && accountsRegistry[currentAccountId];
+      accLabelEl.textContent = activeAcc ? activeAcc.name : '登入帳號';
+    }
+
     document.getElementById('voiceIcon').textContent = state.settings.voice ? '🗣️' : '🔇';
     document.getElementById('sfxIcon').textContent = state.settings.sfx ? '🔊' : '🔕';
     document.getElementById('btnVoiceToggle').style.borderColor = state.settings.voice ? '#e0ab48' : '';
@@ -4260,9 +4830,12 @@
   }
 
   function resetProgress() {
-    if (!confirm('確定要清除所有等級、裝備與五十音熟練度並重新開始嗎？')) return;
-    localStorage.removeItem(SAVE_KEY);
+    const activeAcc = currentAccountId && accountsRegistry[currentAccountId];
+    const label = activeAcc ? `帳號「${activeAcc.name}」` : '目前進度';
+    if (!confirm(`確定要清除${label}的等級、裝備與五十音熟練度並重新開始嗎？`)) return;
     state = createDefaultState();
+    if (activeAcc) state.heroName = activeAcc.name.slice(0, 12);
+    saveState();
     combatLogs = ['▶ 存檔已重置，全新的地下城冒險開始！'];
     spawnMonster();
     renderTavernTab();
@@ -4288,6 +4861,14 @@
     }
   });
 
+  // Allow pressing Enter inside Account Login inputs
+  ['accUsernameInput', 'accPinInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); handleAccountLoginOrRegister(); }
+    });
+  });
+
   // Global Keyboard Shortcuts (Boss Key ESC, 1-4 choices, Space continue, H hint, P potion, R speak)
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -4303,6 +4884,8 @@
 
     const tag = document.activeElement?.tagName;
     const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+    const accOpen = !document.getElementById('accountModal').classList.contains('hidden');
+    if (accOpen) return;
 
     if (awaitingContinue) {
       if (e.key === ' ' || e.key === 'Enter') {
@@ -4375,12 +4958,29 @@
   /* =========================================================================
    * 17. BOOTSTRAP GAME
    * ========================================================================= */
-  (function initGame() {
+  (async function initGame() {
     initViewMode();
     // Warm up speechSynthesis voice list if available
     if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
     spawnMonster();
     renderBattleCanvas();
+
+    // 1. Check if opened via Personal Sync URL (#save=KD2-...)
+    await checkUrlHashRestore();
+
+    // 2. If brand-new browser with no registered account, greet with Guild Login screen!
+    if (!currentAccountId) {
+      let dismissed = false;
+      try { dismissed = !!sessionStorage.getItem('kd_login_dismissed'); } catch (_) {}
+      if (!dismissed) {
+        openAccountModal('login', '👋 歡迎來到五十音地下城！建立帳號或貼上引繼碼，下次更新與換裝置都不會重來！');
+        const origClose = closeAccountModal;
+        window.closeAccountModal = function() {
+          try { sessionStorage.setItem('kd_login_dismissed', '1'); } catch (_) {}
+          origClose();
+        };
+      }
+    }
   })();
   </script>
 </body>
